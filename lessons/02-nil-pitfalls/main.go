@@ -1,4 +1,4 @@
-// Lesson 15: Nil Interface Pitfalls
+// Lesson 2: Nil Interface Pitfalls
 //
 // Goal: Understand the three classic nil-related panics when using reflection,
 // and learn a safe pattern for checking nil values of any type.
@@ -26,9 +26,7 @@ func isNil(x any) bool {
 	return false
 }
 
-type StringReader struct {
-	data string
-}
+type StringReader struct{}
 
 func (r *StringReader) Read(p []byte) (int, error) {
 	return 0, nil
@@ -77,10 +75,14 @@ func main() {
 	v := reflect.ValueOf(42)
 	// v.IsNil() // PANIC: reflect: call of reflect.Value.IsNil on int Value
 
-	// Safe: check Kind first
-	if v.Kind() == reflect.Ptr || v.Kind() == reflect.Interface ||
-		v.Kind() == reflect.Slice || v.Kind() == reflect.Map ||
-		v.Kind() == reflect.Chan || v.Kind() == reflect.Func {
+	// Safe: check Kind first using the nillable kind constants directly
+	nillable := v.Kind() == reflect.Chan ||
+		v.Kind() == reflect.Func ||
+		v.Kind() == reflect.Interface ||
+		v.Kind() == reflect.Map ||
+		v.Kind() == reflect.Ptr ||
+		v.Kind() == reflect.Slice
+	if nillable {
 		fmt.Printf("IsNil: %v\n", v.IsNil())
 	} else {
 		fmt.Println("Not a nillable kind — cannot call IsNil()")
