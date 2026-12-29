@@ -24,7 +24,7 @@ func main() {
 	//   reflect.TypeOf(x)  -> reflect.Type   (describes the TYPE)
 	//   reflect.ValueOf(x) -> reflect.Value  (describes the VALUE / DATA)
 
-	var x interface{} = 42
+	var x any = 42
 
 	t := reflect.TypeOf(x)  // reflect.Type
 	v := reflect.ValueOf(x) // reflect.Value
@@ -38,10 +38,10 @@ func main() {
 	// Kind is the "category" of a type (Int, Struct, Slice, Map, Ptr, ...).
 	// Type is the full identity, including package path and name for named types.
 	//
-	// Example: type MyInt int  -> Kind is Int, Type is main.myInt
+	// Example: type MyInt int  -> Kind is int, Type is main.myInt
 
 	type myInt int
-	var mi interface{} = myInt(7)
+	var mi any = myInt(7)
 
 	fmt.Println("\n--- Kind vs Type ---")
 	fmt.Printf("value: %v\n", mi)
@@ -52,21 +52,21 @@ func main() {
 	// 3. The full range of Kinds
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Common Kinds ---")
-	showKind := func(label string, x interface{}) {
-		fmt.Printf("%-20T -> Kind: %v\n", x, reflect.TypeOf(x).Kind())
+	showKind := func(x any) {
+		fmt.Printf("%-15T -> Kind: %v\n", x, reflect.TypeOf(x).Kind())
 	}
-	showKind("int", int(0))
-	showKind("float64", float64(0))
-	showKind("string", "hello")
-	showKind("bool", true)
-	showKind("[]int", []int{1, 2})
-	showKind("map[string]int", map[string]int{})
-	showKind("*struct{}", &struct{}{})
-	showKind("struct{}", struct{}{})
-	showKind("func()", func() {})
-	showKind("chan int", chan int(nil))
-	showKind("array", [3]int{1, 2, 3})
-	showKind("interface{} (non-nil)", interface{}(42))
+	showKind(int(0))
+	showKind(float64(0))
+	showKind("hello")
+	showKind(true)
+	showKind([]int{1, 2})
+	showKind(map[string]int{})
+	showKind(&struct{}{})
+	showKind(struct{}{})
+	showKind(func() {})
+	showKind(chan int(nil))
+	showKind([3]int{1, 2, 3})
+	showKind(any(42))
 	// Careful: a nil interface has no underlying type
 	fmt.Println("Kind of nil interface{}: (no type - reflect.TypeOf returns nil)")
 
@@ -74,7 +74,7 @@ func main() {
 	// 4. Nil interface values
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Nil interface ---")
-	var nilIface interface{} = nil
+	var nilIface any = nil
 	fmt.Printf("TypeOf(nil interface{}) = %v\n", reflect.TypeOf(nilIface)) // <nil>
 	// reflect.ValueOf(nil interface{}) returns the zero Value; IsValid() is false
 	fmt.Printf("ValueOf(nil interface{}).IsValid() = %v\n", reflect.ValueOf(nilIface).IsValid())

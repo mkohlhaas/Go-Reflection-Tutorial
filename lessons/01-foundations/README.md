@@ -22,6 +22,24 @@ Reflection always starts from an `any`. `reflect.TypeOf` and `reflect.ValueOf` a
 
 In modern Go (1.18+), `any` is just an alias for `interface{}`. Use `any` when you mean the empty interface. Keep `interface{}` when talking about interface types in general (e.g. `io.Reader`, `error`).
 
+
+## Key Takeaways
+
+- **Underlying Categories**: While `[]int` and `[]string` are different *types*, they share the same *Kind* (`slice`). Similarly, `&struct{}{}` has the type `*struct {}` (a pointer to an empty struct), so its Kind is `ptr`.
+- **Arrays vs. Slices**: `[3]int` has a fixed size, making its Kind `array`, whereas `[]int` is dynamically sized, making its Kind `slice`.
+- **Interface Unwrapping**: Passing `any(42)` wraps the integer `42` inside an interface, but `reflect.TypeOf` looks past the interface wrapper to inspect the concrete value inside—resulting in `int` rather than `interface`.
+
+```go
+	showKind := func(x any) {
+		fmt.Printf("%-15T -> Kind: %v\n", x, reflect.TypeOf(x).Kind())
+	}
+```
+
+- **`%T`** is Go's built-in formatting verb specifically designed to print the Go-syntax representation of a value's type (under the hood, the `fmt` package actually calls `reflect.TypeOf(x)` to get this string).
+- **`-15`** simply pads the output with spaces on the right so the column is 15 characters wide, keeping the `->` arrows neatly aligned.
+
+For example, if you define your own custom type like `type UserID int`, the first column (`%T`) will print **`main.UserID`** (its exact Type), while the second column (`Kind()`) will print **`int`** (what it actually is underneath).
+
 ## Example
 
 ```go
