@@ -21,13 +21,13 @@ Two rules:
 
 ## Why this matters
 
-`nil` handling is the #1 source of reflection panics in Go. The language distinguishes between **three different "nil" states**, and they all look the same but behave completely differently:
+`nil` handling is the #1 source of reflection panics in Go. Untyped nil, typed nil, and typed non-nillable values all look similar but behave completely differently:
 
 | State | Example | `x == nil` | `.TypeOf(x)` | `.ValueOf(x)` | `.IsNil()` |
 |---|---|---|---|---|---|
-| **Untyped nil** | `var x any = nil` | `true` | `nil` | Invalid (zero `reflect.Value`) | **Panics** (invalid Value) |
-| **Typed nil** | `var x any = (*int)(nil)` | `false` (!!!) | `*int` | Valid `reflect.Value` | `true` |
-| **Non-nil value** | `var x any = 42` | `false` | `int` | Valid `reflect.Value` | **Panics** (`int` is not nillable) |
+| **Untyped nil** | `var x any = nil` | `true` | `nil` | Invalid zero `reflect.Value` | **Panics!** (invalid Value) |
+| **Typed nil** | `var p *int = nil; var x any = p` | `false` (!!!) | `*int` | Valid `reflect.Value` of kind `reflect.Pointer` | `true` |
+| **Typed non-nillable value** | `var x any = 0` | `false` | `int` | Valid `reflect.Value` of kind `reflect.Int` | **Panics!** (`int` is not nillable) |
 
 The zero reflect.Value is Go's way of saying "there's nothing here" without using a nil pointer.
 
@@ -67,13 +67,13 @@ flowchart TB
     class TRC result
 ```
 
-Because `reflect.ValueOf(x)` boxes `x` into an `any` first, the two cases behave very differently:
+Because `reflect.ValueOf(x)` boxes `x` into an `any` first, these cases behave very differently:
 
-| Scenario | `v := reflect.ValueOf(x)` | `v.IsValid()` | `v.IsNil()` |
-| --- | --- | --- | --- |
-| **Untyped `nil`** (`x = nil`) | Invalid zero `reflect.Value` | `false` | **Panics!** |
-| **Typed `nil`** (`var p *int = nil; x = p`) | Valid `reflect.Value` of kind `reflect.Pointer` | `true` | `true` |
-| **Typed non-nillable value** (`var x any = 0`) | Valid `reflect.Value` of kind `reflect.Int` | `true` | **Panics!** (`int` is not nillable) |
+| State | Example | `v := reflect.ValueOf(x)` | `v.IsValid()` | `v.IsNil()` |
+| --- | --- | --- | --- | --- |
+| **Untyped nil** | `var x any = nil` | Invalid zero `reflect.Value` | `false` | **Panics!** (invalid Value) |
+| **Typed nil** | `var p *int = nil; var x any = p` | Valid `reflect.Value` of kind `reflect.Pointer` | `true` | `true` |
+| **Typed non-nillable value** | `var x any = 0` | Valid `reflect.Value` of kind `reflect.Int` | `true` | **Panics!** (`int` is not nillable) |
 
 - `v.IsNil()` panics on an invalid `reflect.Value` because there is no type information to tell whether the value can even be nil.
 - A non-nillable type (such as `int`, `string`, or a struct) cannot hold a nil value at all; its interface is non-nil, but calling `v.IsNil()` still panics because `IsNil` is only valid for nillable kinds.
