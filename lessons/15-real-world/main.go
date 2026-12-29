@@ -1,4 +1,4 @@
-// Lesson 14: Real-World Examples
+// Lesson 15: Real-World Examples
 //
 // Goal: Apply reflection to realistic problems:
 //
@@ -9,7 +9,7 @@
 //
 // These combine everything from earlier lessons.
 //
-// Run: go run ./lessons/14-real-world
+// Run: go run ./lessons/15-real-world
 
 package main
 
@@ -28,7 +28,7 @@ import (
 // Only exported fields are included. Tag "-" means skip.
 func Marshal(v any) (string, error) {
 	rv := reflect.ValueOf(v)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		rv = rv.Elem()
 	}
 	if rv.Kind() != reflect.Struct {
@@ -58,10 +58,18 @@ func Marshal(v any) (string, error) {
 			sb.WriteString(", ")
 		}
 		first = false
-		fmt.Fprintf(&sb, "%q: %v", name, fv.Interface())
+		fmt.Fprintf(&sb, "%q: %s", name, formatValue(fv))
 	}
 	sb.WriteString("}")
 	return sb.String(), nil
+}
+
+// formatValue renders a value for the mini serializer, quoting strings.
+func formatValue(v reflect.Value) string {
+	if v.Kind() == reflect.String {
+		return fmt.Sprintf("%q", v.String())
+	}
+	return fmt.Sprintf("%v", v.Interface())
 }
 
 type Product struct {
@@ -84,28 +92,64 @@ func (s Service) Update(name string, age int) string {
 	return fmt.Sprintf("updated %s (%d)", name, age)
 }
 
+// Pointer-receiver method: only visible when obj is passed as *Service.
+func (s *Service) Version() string { return "v1" }
+
 // CallMethodByName looks up a method on obj by name and calls it with args.
+// It supports variadic methods (pass variadic values individually) and untyped
+// nil arguments for nil-able parameters.
 func CallMethodByName(obj any, methodName string, args ...any) ([]reflect.Value, error) {
 	v := reflect.ValueOf(obj)
-	if v.Kind() == reflect.Ptr {
-		v = v.Elem()
+	if !v.IsValid() {
+		return nil, fmt.Errorf("obj must not be nil")
 	}
+	if v.Kind() == reflect.Pointer && v.IsNil() {
+		return nil, fmt.Errorf("obj must not be a nil pointer")
+	}
+	// Don't dereference pointers: the pointer method set includes value methods too.
 	m := v.MethodByName(methodName)
 	if !m.IsValid() {
 		return nil, fmt.Errorf("method %q not found on %T", methodName, obj)
 	}
 	mType := m.Type()
-	if mType.NumIn() != len(args) {
-		return nil, fmt.Errorf("method %q expects %d args, got %d", methodName, mType.NumIn(), len(args))
+	variadic := mType.IsVariadic()
+	numIn := mType.NumIn()
+	if variadic {
+		if len(args) < numIn-1 {
+			return nil, fmt.Errorf("method %q expects at least %d args, got %d", methodName, numIn-1, len(args))
+		}
+	} else if len(args) != numIn {
+		return nil, fmt.Errorf("method %q expects %d args, got %d", methodName, numIn, len(args))
 	}
 	rv := make([]reflect.Value, len(args))
 	for i, a := range args {
+		var paramType reflect.Type
+		if variadic && i >= numIn-1 {
+			paramType = mType.In(numIn - 1).Elem()
+		} else {
+			paramType = mType.In(i)
+		}
+		if a == nil {
+			if !isNilable(paramType.Kind()) {
+				return nil, fmt.Errorf("arg %d: nil is not assignable to %v", i, paramType)
+			}
+			rv[i] = reflect.Zero(paramType)
+			continue
+		}
 		rv[i] = reflect.ValueOf(a)
-		if !rv[i].Type().AssignableTo(mType.In(i)) {
-			return nil, fmt.Errorf("arg %d type %v not assignable to %v", i, rv[i].Type(), mType.In(i))
+		if !rv[i].Type().AssignableTo(paramType) {
+			return nil, fmt.Errorf("arg %d type %v not assignable to %v", i, rv[i].Type(), paramType)
 		}
 	}
 	return m.Call(rv), nil
+}
+
+func isNilable(k reflect.Kind) bool {
+	switch k {
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
+		return true
+	}
+	return false
 }
 
 // ------------------------------------------------------------------
@@ -116,7 +160,7 @@ func CallMethodByName(obj any, methodName string, args ...any) ([]reflect.Value,
 // It uses reflection to read the field value of each element.
 func SortByField(slice any, fieldName string) error {
 	v := reflect.ValueOf(slice)
-	if v.Kind() != reflect.Ptr || v.IsNil() {
+	if v.Kind() != reflect.Pointer || v.IsNil() {
 		return fmt.Errorf("SortByField needs a pointer to a slice")
 	}
 	v = v.Elem()
@@ -127,23 +171,41 @@ func SortByField(slice any, fieldName string) error {
 		return nil
 	}
 
-	// Validate the field exists on the element type
+	// Validate the element type, field, and its kind up front
 	elemType := v.Type().Elem()
-	if elemType.Kind() == reflect.Ptr {
+	isPtr := elemType.Kind() == reflect.Pointer
+	if isPtr {
 		elemType = elemType.Elem()
 	}
-	_, ok := elemType.FieldByName(fieldName)
+	if elemType.Kind() != reflect.Struct {
+		return fmt.Errorf("SortByField needs a slice of structs (or pointers to structs), got %s", v.Type().Elem())
+	}
+	field, ok := elemType.FieldByName(fieldName)
 	if !ok {
 		return fmt.Errorf("field %q not found on %s", fieldName, elemType)
+	}
+	switch field.Type.Kind() {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64,
+		reflect.Float32, reflect.Float64, reflect.String:
+	default:
+		return fmt.Errorf("SortByField does not support field %q of kind %v", fieldName, field.Type.Kind())
+	}
+	if isPtr {
+		for i := 0; i < v.Len(); i++ {
+			if v.Index(i).IsNil() {
+				return fmt.Errorf("SortByField: nil pointer element at index %d", i)
+			}
+		}
 	}
 
 	less := func(i, j int) bool {
 		vi := v.Index(i)
 		vj := v.Index(j)
-		if vi.Kind() == reflect.Ptr {
+		if vi.Kind() == reflect.Pointer {
 			vi = vi.Elem()
 		}
-		if vj.Kind() == reflect.Ptr {
+		if vj.Kind() == reflect.Pointer {
 			vj = vj.Elem()
 		}
 		fi := vi.FieldByName(fieldName)
@@ -176,11 +238,13 @@ type Order struct {
 // Example 4: Struct to map
 // ------------------------------------------------------------------
 
-// StructToMap converts an exported-struct to a map[string]any using
-// field names as keys. Nested structs are converted recursively.
+// StructToMap converts a struct's exported fields to a map[string]any using
+// field names as keys. Nested structs are converted recursively; pointers and
+// slices are stored as-is, and structs with only unexported fields (e.g.
+// time.Time) become empty maps.
 func StructToMap(v any) (map[string]any, error) {
 	rv := reflect.ValueOf(v)
-	if rv.Kind() == reflect.Ptr {
+	if rv.Kind() == reflect.Pointer {
 		rv = rv.Elem()
 	}
 	if rv.Kind() != reflect.Struct {
@@ -232,13 +296,19 @@ func main() {
 	fmt.Println("\n=== Example 2: Dynamic method call ===")
 	svc := Service{}
 	res, err := CallMethodByName(svc, "GetUser", 42)
-	fmt.Printf("Call GetUser(42) = %v (err=%v)\n", res[0].String(), err)
+	showCall("Call GetUser(42)", res, err)
 
 	res, err = CallMethodByName(svc, "HealthCheck")
-	fmt.Printf("Call HealthCheck() = %v (err=%v)\n", res[0].String(), err)
+	showCall("Call HealthCheck()", res, err)
 
 	res, err = CallMethodByName(svc, "Update", "Ada", 30)
-	fmt.Printf("Call Update(\"Ada\", 30) = %v (err=%v)\n", res[0].String(), err)
+	showCall("Call Update(\"Ada\", 30)", res, err)
+
+	res, err = CallMethodByName(&svc, "Version")
+	showCall("Call Version() on *Service", res, err)
+
+	_, err = CallMethodByName(svc, "Update", nil, 30)
+	fmt.Printf("Call Update(nil, 30): err=%v\n", err)
 
 	_, err = CallMethodByName(svc, "NotAMethod")
 	fmt.Printf("Call NotAMethod: err=%v\n", err)
@@ -267,4 +337,16 @@ func main() {
 	fmt.Printf("StructToMap (err=%v): %+v\n", err, m)
 
 	fmt.Println("\nAll real-world examples complete.")
+}
+
+func showCall(label string, res []reflect.Value, err error) {
+	if err != nil {
+		fmt.Printf("%s: err=%v\n", label, err)
+		return
+	}
+	if len(res) == 0 {
+		fmt.Printf("%s = (no results)\n", label)
+		return
+	}
+	fmt.Printf("%s = %v\n", label, res[0].Interface())
 }

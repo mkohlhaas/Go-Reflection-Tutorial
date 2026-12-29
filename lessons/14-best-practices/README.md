@@ -1,6 +1,6 @@
-# Lesson 13: Performance & Best Practices
+# Lesson 14: Performance & Best Practices
 
-**Run:** `make run-13-best-practices`
+**Run:** `make run-14-best-practices`
 
 ## What you'll learn
 
@@ -17,7 +17,7 @@
 
 - A direct-vs-reflection benchmark showing the cost difference
 - A type registry that uses reflection once at registration time, then does fast `reflect.Type` map lookups
-- A `SafeField` helper that recovers from reflection panics
+- A `SafeField` helper that recovers from reflection panics and reads string fields safely
 
 ## Key takeaway
 

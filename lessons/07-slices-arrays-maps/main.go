@@ -1,4 +1,4 @@
-// Lesson 6: Slices, Arrays, and Maps
+// Lesson 7: Slices, Arrays, and Maps
 //
 // Goal: Create and manipulate slices, arrays, and maps via reflection.
 //
@@ -7,7 +7,7 @@
 //   - Arrays: Len, Index, SetIndex (fixed size)
 //   - Maps: MakeMap, MapKeys, MapIndex, SetMapIndex (zero Value deletes key)
 //
-// Run: go run ./lessons/06-slices-arrays-maps
+// Run: go run ./lessons/07-slices-arrays-maps
 
 package main
 
@@ -27,7 +27,7 @@ func main() {
 	sl := reflect.MakeSlice(slType, 3, 5) // len=3, cap=5
 	fmt.Printf("MakeSlice: len=%d cap=%d\n", sl.Len(), sl.Cap())
 
-	// Set elements (MakeSlice yields settable values)
+	// Set elements (the slice Value itself isn't settable, but its elements are)
 	sl.Index(0).SetInt(10)
 	sl.Index(1).SetInt(20)
 	sl.Index(2).SetInt(30)
@@ -108,5 +108,5 @@ func main() {
 		fmt.Printf("  %s = %v\n", k, mp3.MapIndex(k))
 	}
 
-	fmt.Println("\nDone — see lessons/07-pointers for pointer reflection")
+	fmt.Println("\nDone — see lessons/08-pointers for pointer reflection")
 }

@@ -1,4 +1,4 @@
-// Lesson 10: Channels
+// Lesson 11: Channels
 //
 // Goal: Create and use channels via reflection — MakeChan, Send, Recv, Select,
 // TrySend, TryRecv, Len, Cap.
@@ -8,7 +8,7 @@
 // select statement), returning the chosen case index, received Value, and whether
 // it received.
 //
-// Run: go run ./lessons/10-channels
+// Run: go run ./lessons/11-channels
 
 package main
 
@@ -74,34 +74,39 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- reflect.Select ---")
 
-	chA := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 0)
-	chB := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 0)
+	chA := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 1)
 
-	// Send to chA after a short delay
+	// Demo 1: with a SelectDefault case, default wins immediately when nothing is ready
+	cases := []reflect.SelectCase{
+		{Dir: reflect.SelectRecv, Chan: chA},
+		{Dir: reflect.SelectDefault},
+	}
+	chosen, _, recvOk := reflect.Select(cases)
+	fmt.Printf("with default: chosen=%d recvOk=%v\n", chosen, recvOk)
+
+	// Demo 2: without default, Select blocks until a send arrives on chA
 	go func() {
 		time.Sleep(50 * time.Millisecond)
 		chA.Send(reflect.ValueOf(1))
 	}()
-
-	// Build Select cases:
-	//   reflect.SelectCase{Dir: SelectRecv, Chan: chA}
-	//   reflect.SelectCase{Dir: SelectSend, Chan: chB, Send: value}
-	//   reflect.SelectCase{Dir: SelectDefault}
-	cases := []reflect.SelectCase{
+	chosen, recvValue, recvOk := reflect.Select([]reflect.SelectCase{
 		{Dir: reflect.SelectRecv, Chan: chA},
-		{Dir: reflect.SelectSend, Chan: chB, Send: reflect.ValueOf(42)},
-		{Dir: reflect.SelectDefault},
-	}
+	})
+	fmt.Printf("recv case: chosen=%d recvValue=%v recvOk=%v\n", chosen, recvValue.Interface(), recvOk)
 
-	chosen, recvValue, recvOk := reflect.Select(cases)
-	if chosen == 2 {
-		fmt.Printf("chosen=%d (default case - nothing ready)\n", chosen)
-	} else if recvOk {
-		fmt.Printf("chosen=%d  recvValue=%v  recvOk=%v\n", chosen, recvValue.Interface(), recvOk)
-	} else {
-		fmt.Printf("chosen=%d  channel closed\n", chosen)
-	}
-	// chosen will likely be 0 (chA becomes ready) or 2 (default if nothing ready)
+	// Demo 3: a send case on a buffered channel with free capacity
+	chB := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 1)
+	chosen, _, _ = reflect.Select([]reflect.SelectCase{
+		{Dir: reflect.SelectSend, Chan: chB, Send: reflect.ValueOf(42)},
+	})
+	sent, _ := chB.Recv()
+	fmt.Printf("send case: chosen=%d sent=%v\n", chosen, sent.Interface())
+
+	// Demo 4: receiving from a closed channel returns the zero value and ok=false
+	closed := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 0)
+	closed.Close()
+	vClosed, okClosed := closed.Recv()
+	fmt.Printf("closed channel: value=%v ok=%v IsValid=%v\n", vClosed.Interface(), okClosed, vClosed.IsValid())
 
 	// ------------------------------------------------------------------
 	// 5. Channel direction
@@ -125,5 +130,5 @@ func main() {
 	bufCh.Recv()
 	fmt.Printf("after one Recv: Cap=%d  Len=%d\n", bufCh.Cap(), bufCh.Len())
 
-	fmt.Println("\nDone — see lessons/11-creating-types for building types at runtime")
+	fmt.Println("\nDone — see lessons/12-creating-types for building types at runtime")
 }

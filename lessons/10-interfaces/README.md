@@ -1,23 +1,23 @@
-# Lesson 9: Interfaces
+# Lesson 10: Interfaces
 
-**Run:** `make run-09-interfaces`
+**Run:** `make run-10-interfaces`
 
 ## What you'll learn
 
-- Unwrapping an interface: `reflect.ValueOf(&iface).Elem()` gives a `reflect.Value` whose `Kind` is `Interface`
+- Unwrapping an interface: `reflect.ValueOf(&iface).Elem()` gives a `reflect.Value` whose `Kind` is `Interface`; `.Elem()` again unwraps it to the concrete value
 - `reflect.ValueOf` always unwraps one layer of interface — you cannot get `Kind == Interface` from `reflect.ValueOf(x)` directly
 - `reflect.TypeOf` returns the concrete type behind an interface
 - Nil interface edge cases:
-  - A truly nil `any` → `reflect.ValueOf` returns an invalid `Value`
-  - A typed nil pointer in an interface → `reflect.TypeOf` returns `nil` (the interface itself is nil)
-  - Use `reflect.ValueOf(&typedNil).Elem()` to inspect it safely
+  - A truly nil `any` → `reflect.ValueOf` returns an invalid `Value`, and `TypeOf` is `nil`
+  - A typed nil pointer in an interface → `ValueOf` is valid with `Kind == Ptr` and `IsNil() == true`; `TypeOf` returns the concrete pointer type
+  - For an interface `Value` from `ValueOf(&typedNil).Elem()`: the interface itself is not nil (`IsNil() == false`), while `.Elem().IsNil()` is `true`
 - Type assertions via reflection: `v.Interface().(T)`
 - `Implements()` — checking if a type satisfies an interface
 - Calling methods on interface values via reflection
 
 ## Key takeaway
 
-Interfaces are the trickiest part of reflection. Remember: `reflect.ValueOf` unwraps one interface layer, and a typed-nil interface (`var r Reader = nil`) is not the same as a plain nil `any`.
+Interfaces are the trickiest part of reflection. Remember: `reflect.ValueOf` unwraps one interface layer. A truly nil interface is the only one that yields an invalid `Value`; a typed nil (`var r Reader = (*StringReader)(nil)`) is a valid `Value` of pointer kind with `IsNil() == true`, and its interface slot is non-nil.
 
 ## Gotchas — read carefully
 
@@ -29,15 +29,15 @@ These are **not** the same:
 var a any = nil                         // plain nil interface
 var b Reader = (*StringReader)(nil)     // typed nil interface
 
-reflect.TypeOf(a)   // nil
-reflect.TypeOf(b)   // *main.StringReader — the concrete type!
-reflect.ValueOf(b).IsValid() // false — reflect.ValueOf sees a nil interface
-```
+reflect.TypeOf(a)             // nil
+reflect.TypeOf(b)             // *main.StringReader — the concrete type!
+reflect.ValueOf(a).IsValid()  // false
+reflect.ValueOf(b).IsValid()  // true (Kind Ptr, IsNil() == true)
 
-To safely inspect a possibly-typed-nil interface, take its address:
-
-```go
-v := reflect.ValueOf(&b).Elem() // Kind == Interface, IsNil() == true
+// To inspect the interface slot itself, take its address:
+v := reflect.ValueOf(&b).Elem() // Kind Interface
+v.IsNil()                       // false — the interface holds a type
+v.Elem().IsNil()                // true  — the contained pointer is nil
 ```
 
 ### `reflect.ValueOf` unwraps
@@ -48,7 +48,7 @@ v := reflect.ValueOf(s)
 v.Kind() // reflect.String, NOT reflect.Interface
 ```
 
-If you need the interface `Kind`, box it in another layer or use `reflect.ValueOf(&s).Elem()`.
+If you need the interface `Kind`, take the address of the interface variable and call `Elem()`: `reflect.ValueOf(&s).Elem()`.
 
 ### Pointer-receiver methods
 

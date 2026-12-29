@@ -1,6 +1,6 @@
-# Lesson 10: Channels
+# Lesson 11: Channels
 
-**Run:** `make run-10-channels`
+**Run:** `make run-11-channels`
 
 ## What you'll learn
 
@@ -10,7 +10,7 @@
 - `reflect.Select(cases)` — wait on multiple channel operations (like a `select` statement)
 - `SelectCase{Dir, Chan, Send}` — build select cases
 - `Len()`, `Cap()` — channel buffer length and capacity
-- Missing key / closed channel handling via `ok` flags and `IsValid()`
+- Closed channels: `Recv` returns the zero value with `ok == false` (the `Value` is valid); a select default case yields an invalid `recvValue` with `recvOk == false`
 
 ## Key takeaway
 
@@ -22,6 +22,7 @@
 - `Send()` blocks if a buffered channel is full — use `TrySend()` for non-blocking sends
 - `reflect.Select` with a `SelectDefault` case behaves like Go's `default` — it's chosen immediately if no other case is ready
 - When `reflect.Select` chooses the default case, the received `Value` is invalid — check `recvOk` or `IsValid()` before calling `.Interface()`
+- Receiving from a closed channel returns the element type's zero value (a valid `Value`) and `ok == false`
 - Channel direction matters: you can't `Send` on a `RecvDir` channel or `Recv` on a `SendDir` channel
 
 ## Example

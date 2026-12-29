@@ -1,6 +1,6 @@
-# Lesson 2: Inspecting Types
+# Lesson 3: Inspecting Types
 
-**Run:** `make run-02-inspecting-types`
+**Run:** `make run-03-inspecting-types`
 
 ## What you'll learn
 

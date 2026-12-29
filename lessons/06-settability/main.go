@@ -1,17 +1,18 @@
-// Lesson 5: Settability & Addressability
+// Lesson 6: Settability & Addressability
 //
 // Goal: Understand the #1 reflection confusion — when can you MODIFY a value?
 //
 // Key concepts:
 //   - Settability: CanSet() reports whether a reflect.Value can be modified.
 //   - Addressability: A value is addressable if we can take its address (&x).
-//   - Only addressable values can be settable (with the exception of map elements,
-//     which are settable but NOT addressable).
+//   - Settable values must be addressable (e.g. struct fields via pointer, slice
+//     elements). Map elements are NOT addressable and NOT settable via MapIndex —
+//     mutate maps with SetMapIndex.
 //
 // The golden rule: to modify a value obtained via reflect.ValueOf(x), you must
 // pass a POINTER: reflect.ValueOf(&x).Elem().
 //
-// Run: go run ./lessons/05-settability
+// Run: go run ./lessons/06-settability
 
 package main
 
@@ -76,19 +77,14 @@ func main() {
 	vIdx.SetInt(99)
 	fmt.Printf("sl after set = %v\n", sl) // [99 2 3]
 
-	// (d) Map elements: the idiomatic way to mutate is SetMapIndex on the map Value
+	// (d) Map elements: MapIndex results are NOT settable and NOT addressable.
+	//     Mutate maps with SetMapIndex instead.
 	mp := map[string]int{"a": 1}
-	vmp := reflect.ValueOf(&mp).Elem() // addressable map
+	vmp := reflect.ValueOf(&mp).Elem() // addressable map Value
+	vMapElem := vmp.MapIndex(reflect.ValueOf("a"))
+	fmt.Printf("map[\"a\"] via MapIndex: CanSet=%v  CanAddr=%v (use SetMapIndex to mutate)\n", vMapElem.CanSet(), vMapElem.CanAddr())
 	vmp.SetMapIndex(reflect.ValueOf("a"), reflect.ValueOf(42))
 	fmt.Printf("mp after SetMapIndex = %v\n", mp) // map[a:42]
-
-	// Map elements obtained via MapIndex are settable (when map is addressable)
-	// but NOT addressable — you cannot take &mp["a"] in Go, and Addr() panics.
-	vMapElem := vmp.MapIndex(reflect.ValueOf("a"))
-	fmt.Printf("map[\"a\"]: CanSet=%v  CanAddr=%v\n", vMapElem.CanSet(), vMapElem.CanAddr())
-
-	// (e) Map elements are NOT addressable — taking address of map element is illegal in Go
-	fmt.Printf("map element addressable: %v (map elements are never addressable)\n", false)
 
 	// ------------------------------------------------------------------
 	// 4. SetX methods (SetInt, SetString, SetBool, SetBytes, SetFloat, etc.)
@@ -170,5 +166,5 @@ func main() {
 	}(c)
 	fmt.Printf("  after func:  %q\n", c.Host) // still "orig"
 
-	fmt.Println("\nDone — see lessons/06-slices-arrays-maps for collection types")
+	fmt.Println("\nDone — see lessons/07-slices-arrays-maps for collection types")
 }

@@ -1,6 +1,6 @@
-# Lesson 6: Slices, Arrays, and Maps
+# Lesson 7: Slices, Arrays, and Maps
 
-**Run:** `make run-06-slices-arrays-maps`
+**Run:** `make run-07-slices-arrays-maps`
 
 ## What you'll learn
 
@@ -13,13 +13,13 @@
 
 ## Key takeaway
 
-Slices and maps obtained via `reflect.MakeSlice` / `reflect.MakeMap` are settable, so you can modify their elements. Map elements are settable but **not** addressable — you cannot take `&mp["key"]`.
+Elements of a slice from `reflect.MakeSlice` are addressable and settable via `Index(i)` (the slice `Value` itself is not settable). Maps from `reflect.MakeMap` are mutated with `SetMapIndex`; `MapIndex` results are neither settable nor addressable.
 
 ## Gotchas
 
 - `reflect.Copy(dst, src)` copies the smaller of the two lengths
 - `reflect.Append` returns a **new** slice value (the underlying array may have been reallocated) — reassign the result
-- Map elements obtained via `MapIndex` are settable only if the map itself is settable (obtained through a pointer)
+- Map elements obtained via `MapIndex` are **not** settable (and not addressable) — mutate the map with `SetMapIndex`
 - To delete a map key via reflection: `mp.SetMapIndex(key, reflect.Value{})` — setting to the zero `Value` removes the key
 - Slice headers are copied by value when passed to `reflect.ValueOf` — use a pointer to modify the slice header itself (length/capacity)
 

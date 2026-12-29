@@ -1,9 +1,9 @@
-// Lesson 3: Inspecting Values
+// Lesson 4: Inspecting Values
 //
 // Goal: Master reflect.Value — Kind, Type, Interface, IsValid, IsNil,
 // CanInterface, and zero values.
 //
-// Run: go run ./lessons/03-inspecting-values
+// Run: go run ./lessons/04-inspecting-values
 
 package main
 
@@ -43,8 +43,9 @@ func main() {
 	fmt.Println("\n--- IsValid ---")
 	var zero reflect.Value // zero Value
 	fmt.Printf("zero Value.IsValid() = %v\n", zero.IsValid())
-	// Calling Kind() or Type() on an invalid Value panics:
-	// fmt.Println(zero.Kind()) // PANIC
+	fmt.Printf("zero Value.Kind() = %v (reflect.Invalid; does not panic)\n", zero.Kind())
+	// Calling Type() or Interface() on an invalid Value panics:
+	// fmt.Println(zero.Type()) // PANIC
 
 	// ------------------------------------------------------------------
 	// 4. IsNil — works on pointers, slices, maps, channels, funcs, interfaces
@@ -122,5 +123,5 @@ func main() {
 	strType := reflect.TypeOf((*string)(nil)).Elem()
 	fmt.Printf("Is string assignable to string: %v\n", reflect.TypeOf("").AssignableTo(strType))
 
-	fmt.Println("\nDone — see lessons/04-structs for struct field inspection")
+	fmt.Println("\nDone — see lessons/05-structs for struct field inspection")
 }

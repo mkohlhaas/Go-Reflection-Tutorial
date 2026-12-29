@@ -22,7 +22,7 @@ func nillableKinds(k reflect.Kind) bool {
 }
 
 // isNil safely checks if any value passed as any is nil without panicking.
-// It handles both untyped nil and typed nil pointers.
+// It handles untyped nil and typed nils (pointers, slices, maps, chans, funcs, interfaces).
 func isNil(x any) bool {
 	if x == nil {
 		return true // Catches untyped nil
@@ -99,11 +99,11 @@ func main() {
 		int(42),              // non-nil value
 		"hello",              // non-nil string
 		[]int{1, 2, 3},       // non-nil slice
+		([]int)(nil),         // typed nil slice
 	}
 
-	for i, c := range cases {
-		fmt.Printf("isNil(%v) = %v\n", c, isNil(c))
-		_ = i
+	for _, c := range cases {
+		fmt.Printf("isNil(%T) = %v\n", c, isNil(c))
 	}
 
 	fmt.Println("\nDone — these three pitfalls cause most reflection nil panics.")

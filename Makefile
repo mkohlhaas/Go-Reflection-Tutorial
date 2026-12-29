@@ -76,5 +76,5 @@ help:
 	@echo "  make help         Show this help"
 	@echo ""
 	@echo "Example:"
-	@echo "  make run-12-laws     # runs lessons/12-laws"
+	@echo "  make run-13-laws     # runs lessons/13-laws"
 	@echo "  make run-all         # runs all 15 lessons"

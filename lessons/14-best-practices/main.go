@@ -1,4 +1,4 @@
-// Lesson 13: Performance & Best Practices
+// Lesson 14: Performance & Best Practices
 //
 // Goal: Understand when to use reflection, when to avoid it, and how to use
 // it responsibly.
@@ -11,7 +11,7 @@
 //   - Use `unsafe` only as a last resort.
 //   - Recover from panics when calling reflection on untrusted input.
 //
-// Run: go run ./lessons/13-best-practices
+// Run: go run ./lessons/14-best-practices
 
 package main
 
@@ -31,6 +31,7 @@ type User struct {
 // Anti-pattern: reflection in a hot loop
 // ------------------------------------------------------------------
 func GetNameReflect(u any) string {
+	// Assumes u is *User; contrast with SafeField below.
 	v := reflect.ValueOf(u).Elem().FieldByName("Name")
 	return v.String()
 }
@@ -51,12 +52,15 @@ func IsUser(v any) bool {
 // ------------------------------------------------------------------
 // Best practice: recover from reflection panics
 // ------------------------------------------------------------------
+
+// SafeField safely reads a string field from a pointer to a struct.
+// It returns ("", false) if the field is missing, unexported, or not a string.
 func SafeField(u any, name string) (string, bool) {
 	defer func() {
 		recover() // catch panics from invalid reflect operations
 	}()
 	v := reflect.ValueOf(u)
-	if v.Kind() != reflect.Ptr || v.IsNil() {
+	if v.Kind() != reflect.Pointer || v.IsNil() {
 		return "", false
 	}
 	v = v.Elem()
@@ -64,7 +68,7 @@ func SafeField(u any, name string) (string, bool) {
 		return "", false
 	}
 	f := v.FieldByName(name)
-	if !f.IsValid() || !f.CanInterface() {
+	if !f.IsValid() || !f.CanInterface() || f.Kind() != reflect.String {
 		return "", false
 	}
 	return f.String(), true
@@ -144,9 +148,13 @@ func NewTypeRegistry() *TypeRegistry {
 }
 
 func (r *TypeRegistry) Register(v any) {
+	t := reflect.TypeOf(v)
+	if t == nil {
+		return // ignore nil (no type)
+	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.types[reflect.TypeOf(v)] = struct{}{}
+	r.types[t] = struct{}{}
 }
 
 func (r *TypeRegistry) IsRegistered(v any) bool {

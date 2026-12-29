@@ -1,4 +1,4 @@
-// Lesson 12: The Three Laws of Reflection
+// Lesson 13: The Three Laws of Reflection
 //
 // Goal: Internalize the mental model from the official Go blog post
 // "The Laws of Reflection" (https://go.blog/laws-of-reflection).
@@ -12,7 +12,7 @@
 //
 // This lesson walks through each law with "works / fails / why" examples.
 //
-// Run: go run ./lessons/12-laws
+// Run: go run ./lessons/13-laws
 
 package main
 
@@ -64,8 +64,9 @@ func main() {
 	fmt.Printf("n after SetInt = %d\n", n) // 99
 
 	// Why? Settability is about whether we can write back through the
-	// reflection object to the original storage. Only addressable values
-	// (or map elements, slice elements) are settable.
+	// reflection object to the original storage. Settable values are addressable
+	// (e.g. slice elements, fields reached through a pointer); map elements
+	// from MapIndex are neither addressable nor settable — use SetMapIndex.
 
 	// ==================================================================
 	// LAW 3: Struct field must be exported AND parent must be settable
@@ -124,10 +125,13 @@ func main() {
 	err = SetFieldByName(&me, "note", "secret")
 	fmt.Printf("SetFieldByName(&me, note, secret): err=%v (unexported)\n", err)
 
+	err = SetFieldByName(&me, "Name", nil)
+	fmt.Printf("SetFieldByName(&me, Name, nil): err=%v (nil value)\n", err)
+
 	err = SetFieldByName(me, "Name", "nope") // not a pointer -> not settable
 	fmt.Printf("SetFieldByName(me, Name, nope): err=%v (not settable)\n", err)
 
-	fmt.Println("\nDone — see lessons/13-best-practices for performance and guidance")
+	fmt.Println("\nDone — see lessons/14-best-practices for performance and guidance")
 }
 
 // SetFieldByName sets an exported field of a struct (pointer required) by name.
@@ -136,7 +140,7 @@ func main() {
 func SetFieldByName(obj any, name string, value any) error {
 	v := reflect.ValueOf(obj)
 	// Must be a pointer to a settable struct
-	if v.Kind() != reflect.Ptr || v.IsNil() {
+	if v.Kind() != reflect.Pointer || v.IsNil() {
 		return fmt.Errorf("obj must be a non-nil pointer, got %T", obj)
 	}
 	v = v.Elem()
@@ -156,6 +160,9 @@ func SetFieldByName(obj any, name string, value any) error {
 	}
 
 	val := reflect.ValueOf(value)
+	if !val.IsValid() {
+		return fmt.Errorf("value must not be nil")
+	}
 	if !val.Type().AssignableTo(field.Type()) {
 		return fmt.Errorf("value of type %v not assignable to field %q of type %v",
 			val.Type(), name, field.Type())

@@ -1,6 +1,6 @@
-# Lesson 3: Inspecting Values
+# Lesson 4: Inspecting Values
 
-**Run:** `make run-03-inspecting-values`
+**Run:** `make run-04-inspecting-values`
 
 ## What you'll learn
 
@@ -18,7 +18,7 @@
 ## Gotchas
 
 - `reflect.ValueOf(any)` unwraps one layer of interface — you get the concrete value, not an interface `Kind`
-- Calling `Kind()`, `Type()`, or `Interface()` on an invalid (zero) `reflect.Value` panics — guard with `IsValid()`
+- Calling `Type()` or `Interface()` on an invalid (zero) `reflect.Value` panics; `Kind()` safely returns `reflect.Invalid` — guard with `IsValid()` before other operations
 - `Interface()` on an unexported struct field panics — guard with `CanInterface()`
 - `IsNil()` only works on pointer, slice, map, channel, func, and interface kinds; calling it on an `int` panics
 

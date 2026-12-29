@@ -1,17 +1,21 @@
-// Lesson 9: Interfaces
+// Lesson 10: Interfaces
 //
 // Goal: Work with interface values via reflection — unwrapping, type assertions,
 // and the nil-interface edge cases.
 //
-// Key insight: reflect.ValueOf(x) where x is an interface gives you a Value whose
-// Kind is Interface. Use .Elem() to unwrap to the concrete value inside.
+// Key insight: reflect.ValueOf(x) already unwraps one interface layer, so you
+// get the concrete dynamic value (Kind Ptr/Struct/...), NOT Kind Interface.
+// To observe the interface slot itself, take the address of an interface variable
+// and call Elem() on the pointer: reflect.ValueOf(&x).Elem() (Kind Interface);
+// a second .Elem() unwraps it to the concrete value.
 //
-// Run: go run ./lessons/09-interfaces
+// Run: go run ./lessons/10-interfaces
 
 package main
 
 import (
 	"fmt"
+	"io"
 	"reflect"
 )
 
@@ -26,7 +30,7 @@ type StringReader struct {
 
 func (r *StringReader) Read(p []byte) (int, error) {
 	if r.pos >= len(r.data) {
-		return 0, fmt.Errorf("EOF")
+		return 0, io.EOF
 	}
 	n := copy(p, r.data[r.pos:])
 	r.pos += n
@@ -35,19 +39,20 @@ func (r *StringReader) Read(p []byte) (int, error) {
 
 func main() {
 	// ------------------------------------------------------------------
-	// 1. An interface value wraps a concrete type + value
+	// 1. reflect.ValueOf unwraps one interface layer
 	// ------------------------------------------------------------------
 	fmt.Println("--- Interface unwrapping ---")
 	var r Reader = &StringReader{data: "hello, reflection"}
 	v := reflect.ValueOf(r)
 
-	fmt.Printf("v.Kind() = %v\n", v.Kind())   // Interface
-	fmt.Printf("v.Type()   = %v\n", v.Type()) // main.Reader (the interface type)
+	// ValueOf receives r as an any, so the interface is already unwrapped:
+	fmt.Printf("v.Kind() = %v\n", v.Kind()) // Ptr (dynamic type is *StringReader)
+	fmt.Printf("v.Type() = %v\n", v.Type()) // *main.StringReader (not main.Reader)
 
-	// .Elem() unwraps the interface to the concrete value
+	// .Elem() on the pointer dereferences it to the struct value:
 	concrete := v.Elem()
-	fmt.Printf("concrete.Kind() = %v\n", concrete.Kind()) // Ptr (because we stored *StringReader)
-	fmt.Printf("concrete.Type() = %v\n", concrete.Type()) // *main.StringReader
+	fmt.Printf("concrete.Kind() = %v\n", concrete.Kind()) // Struct
+	fmt.Printf("concrete.Type() = %v\n", concrete.Type()) // main.StringReader
 
 	// ------------------------------------------------------------------
 	// 2. Getting the dynamic (concrete) type
@@ -98,28 +103,27 @@ func main() {
 	vNil := reflect.ValueOf(nilIface)
 	fmt.Printf("nil interface: TypeOf=%v\n", reflect.TypeOf(nilIface)) // <nil>
 	fmt.Printf("nil interface: IsValid=%v\n", vNil.IsValid())          // false
+	vNilBox := reflect.ValueOf(&nilIface).Elem()                       // Kind Interface
+	fmt.Printf("&nilIface.Elem(): Kind=%v  IsNil=%v  Elem.IsValid=%v\n", vNilBox.Kind(), vNilBox.IsNil(), vNilBox.Elem().IsValid())
 
 	// (b) A typed nil pointer stored in an interface — NOT a nil interface!
-	//     reflect.ValueOf unwraps the interface, so a typed-nil interface looks
-	//     like a nil/zero Value. The concrete type is still recoverable via
-	//     reflect.TypeOf (which receives the interface by value and preserves it).
-	var nilReader Reader = nil
-	vTypedNil := reflect.ValueOf(nilReader)
-	fmt.Printf("typed nil Reader: IsValid=%v (reflect.ValueOf sees nil interface)\n", vTypedNil.IsValid())
-
-	// The Gotcha: reflect.TypeOf(typedNilReader) returns nil when the interface
-	// itself is nil (because there's no concrete type to report).
-	fmt.Printf("reflect.TypeOf(nilReader) = %v (nil interface -> nil type)\n", reflect.TypeOf(nilReader))
-
-	// To inspect a possibly-typed-nil interface safely, pass a pointer to it:
-	vTypedNilSafe := reflect.ValueOf(&nilReader).Elem() // Kind = Interface
-	fmt.Printf("via &nilReader.Elem(): Kind=%v  IsNil=%v\n", vTypedNilSafe.Kind(), vTypedNilSafe.IsNil())
-
-	// (c) Concrete nil pointer wrapped in any — IsNil works on the unwrapped value
 	var nilPtr *StringReader = nil
+	var typedNilReader Reader = nilPtr
+	fmt.Printf("typed nil Reader == nil: %v\n", typedNilReader == nil)                 // false!
+	fmt.Printf("reflect.TypeOf(typedNilReader): %v\n", reflect.TypeOf(typedNilReader)) // *main.StringReader
+
+	// ValueOf unwraps the interface and returns the valid nil *StringReader pointer
+	vTyped := reflect.ValueOf(typedNilReader)
+	fmt.Printf("ValueOf(typedNilReader): IsValid=%v Kind=%v IsNil=%v\n", vTyped.IsValid(), vTyped.Kind(), vTyped.IsNil()) // true Ptr true
+
+	// The interface slot itself holds a type, so it is not nil; the pointer inside is:
+	vBox := reflect.ValueOf(&typedNilReader).Elem()                                                                          // Kind Interface
+	fmt.Printf("&typedNilReader.Elem(): Kind=%v  IsNil=%v  Elem.IsNil=%v\n", vBox.Kind(), vBox.IsNil(), vBox.Elem().IsNil()) // interface false true
+
+	// (c) The same typed nil stored in any
 	var iface2 any = nilPtr
-	vIface2 := reflect.ValueOf(&iface2).Elem() // Kind = Interface
-	fmt.Printf("iface2 (nil *StringReader in any): IsNil=%v\n", vIface2.IsNil())
+	vIface2 := reflect.ValueOf(iface2)
+	fmt.Printf("ValueOf(nil *StringReader in any): IsValid=%v Kind=%v IsNil=%v\n", vIface2.IsValid(), vIface2.Kind(), vIface2.IsNil())
 
 	// ------------------------------------------------------------------
 	// 5. Checking if a value implements an interface
@@ -144,5 +148,5 @@ func main() {
 		fmt.Printf("Buffer content: %q\n", string(buf))
 	}
 
-	fmt.Println("\nDone — see lessons/10-channels for channel reflection")
+	fmt.Println("\nDone — see lessons/11-channels for channel reflection")
 }

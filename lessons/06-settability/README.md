@@ -1,12 +1,12 @@
-# Lesson 5: Settability & Addressability
+# Lesson 6: Settability & Addressability
 
-**Run:** `make run-05-settability`
+**Run:** `make run-06-settability`
 
 ## What you'll learn
 
 - **Settability**: `CanSet()` reports whether a `reflect.Value` can be modified
 - **Addressability**: a value is addressable if you can take its address (`&x`)
-- Only addressable values can be settable (map elements are settable but not addressable)
+- Settable values must be addressable; map elements are neither addressable nor settable — use `SetMapIndex` to mutate maps
 - The golden rule: to modify a value, pass a pointer — `reflect.ValueOf(&x).Elem()`
 - `SetX` methods: `SetInt`, `SetString`, `SetBool`, `SetFloat`, `SetBytes`, generic `Set()`
 - The settability chain: every step to a nested field must be settable
@@ -28,7 +28,7 @@ Think of a `reflect.Value` as a handle to storage:
 | `reflect.ValueOf(&s).Elem().Field(i)` | ✅ | ✅ | A struct field via pointer |
 | `reflect.ValueOf(s).Field(i)` | ❌ | ❌ | A struct field via value copy |
 | Slice element `v.Index(i)` | ✅ | ✅ | Backed by the slice's array |
-| Map element `v.MapIndex(k)` | ❌ | ✅ | Settable via `SetMapIndex`, but not addressable |
+| Map element `v.MapIndex(k)` | ❌ | ❌ | Neither addressable nor settable — mutate with `SetMapIndex` |
 
 ## Wrong vs right
 

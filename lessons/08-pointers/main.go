@@ -1,12 +1,12 @@
-// Lesson 7: Pointers
+// Lesson 8: Pointers
 //
 // Goal: Work with pointers via reflection — reflect.New, Elem(), nil checks,
-// Addr(), and UnsafePointer().
+// Addr(), and Pointer().
 //
 // Key insight: reflect.ValueOf(&x).Elem() gives you a settable reference to x.
 // reflect.New(t) allocates a zero value of type t and returns a *t (as a reflect.Value).
 //
-// Run: go run ./lessons/07-pointers
+// Run: go run ./lessons/08-pointers
 
 package main
 
@@ -68,8 +68,9 @@ func main() {
 	vNilCfg := reflect.ValueOf(nilCfg)
 	fmt.Printf("nil *Config: IsNil=%v\n", vNilCfg.IsNil())
 
-	// Elem() on a nil pointer panics:
-	// vNil.Elem() // PANIC: reflect: reflect.Value.Elem of nil pointer
+	// Elem() on a nil pointer returns an invalid zero Value (it does not panic):
+	eNil := vNil.Elem()
+	fmt.Printf("nil *int Elem(): IsValid=%v Kind=%v\n", eNil.IsValid(), eNil.Kind())
 
 	// ------------------------------------------------------------------
 	// 4. Addr() — get a pointer to an addressable value
@@ -102,9 +103,9 @@ func main() {
 	// 6. Pointer to pointer
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Pointer to pointer ---")
-	pp := reflect.New(reflect.PtrTo(reflect.TypeOf(int(0)))) // **int
-	pp.Elem().Set(reflect.New(reflect.TypeOf(int(0))))       // set *int inside to a new *int
-	pp.Elem().Elem().SetInt(99)                              // **int -> *int -> int = 99
+	pp := reflect.New(reflect.PointerTo(reflect.TypeOf(int(0)))) // **int
+	pp.Elem().Set(reflect.New(reflect.TypeOf(int(0))))           // set *int inside to a new *int
+	pp.Elem().Elem().SetInt(99)                                  // **int -> *int -> int = 99
 	fmt.Printf("pp.Elem().Elem().Interface() = %v\n", pp.Elem().Elem().Interface())
 
 	// ------------------------------------------------------------------
@@ -117,5 +118,5 @@ func main() {
 	vc.Elem().FieldByName("Port").SetInt(9000)
 	fmt.Printf("c = %+v\n", c)
 
-	fmt.Println("\nDone — see lessons/08-functions-methods for calling code dynamically")
+	fmt.Println("\nDone — see lessons/09-functions-methods for calling code dynamically")
 }

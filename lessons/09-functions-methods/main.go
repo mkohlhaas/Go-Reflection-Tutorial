@@ -1,4 +1,4 @@
-// Lesson 8: Functions and Methods
+// Lesson 9: Functions and Methods
 //
 // Goal: Call functions and methods dynamically via reflection.
 //
@@ -10,7 +10,7 @@
 //   - reflect.MakeFunc — create a function at runtime
 //   - MethodByName / Method(i) — call struct methods
 //
-// Run: go run ./lessons/08-functions-methods
+// Run: go run ./lessons/09-functions-methods
 
 package main
 
@@ -76,18 +76,27 @@ func main() {
 	vc := reflect.ValueOf(calc)
 
 	// MethodByName
-	mAdd := vc.MethodByName("Add")
-	resAdd := mAdd.Call([]reflect.Value{reflect.ValueOf(10), reflect.ValueOf(20)})
-	fmt.Printf("calc.Add(10, 20) = %v\n", resAdd[0].Interface()) // 30
+	if mAdd := vc.MethodByName("Add"); mAdd.IsValid() {
+		resAdd := mAdd.Call([]reflect.Value{reflect.ValueOf(10), reflect.ValueOf(20)})
+		fmt.Printf("calc.Add(10, 20) = %v\n", resAdd[0].Interface()) // 30
+	} else {
+		fmt.Println("method Add not found")
+	}
 
-	mGreet := vc.MethodByName("Greet")
-	resGreet := mGreet.Call([]reflect.Value{reflect.ValueOf("Ada")})
-	fmt.Printf("calc.Greet(\"Ada\") = %v\n", resGreet[0].Interface())
+	if mGreet := vc.MethodByName("Greet"); mGreet.IsValid() {
+		resGreet := mGreet.Call([]reflect.Value{reflect.ValueOf("Ada")})
+		fmt.Printf("calc.Greet(\"Ada\") = %v\n", resGreet[0].Interface())
+	} else {
+		fmt.Println("method Greet not found")
+	}
 
 	// Method by name (methods are sorted by name, so don't rely on index)
-	mMul := vc.MethodByName("Multiply")
-	resMul := mMul.Call([]reflect.Value{reflect.ValueOf(6), reflect.ValueOf(7)})
-	fmt.Printf("calc.Multiply(6, 7) = %v\n", resMul[0].Interface()) // 42
+	if mMul := vc.MethodByName("Multiply"); mMul.IsValid() {
+		resMul := mMul.Call([]reflect.Value{reflect.ValueOf(6), reflect.ValueOf(7)})
+		fmt.Printf("calc.Multiply(6, 7) = %v\n", resMul[0].Interface()) // 42
+	} else {
+		fmt.Println("method Multiply not found")
+	}
 
 	// ------------------------------------------------------------------
 	// 5. reflect.MakeFunc — create a function at runtime
@@ -123,14 +132,16 @@ func main() {
 	result := Invoke(Calculator{}.Add, 21, 21)
 	fmt.Printf("Calculator{}.Add(21, 21) = %v\n", result)
 
-	fmt.Println("\nDone — see lessons/09-interfaces for interface unwrapping")
+	fmt.Println("\nDone — see lessons/10-interfaces for interface unwrapping")
 }
 
-// Invoke calls a function by reflect.Value with the given arguments,
-// returning the first result (or nil if none). It panics on type mismatch.
+// Invoke calls fn with the given arguments and returns the first result (or nil
+// if none). Variadic functions work with individual arguments (Call builds the
+// slice); passing a slice for a variadic parameter would require CallSlice.
+// It panics on a nil/non-function or type/count mismatch.
 func Invoke(fn any, args ...any) any {
 	vf := reflect.ValueOf(fn)
-	if vf.Kind() != reflect.Func {
+	if vf.Kind() != reflect.Func || vf.IsNil() {
 		panic("Invoke: not a function")
 	}
 	rv := make([]reflect.Value, len(args))

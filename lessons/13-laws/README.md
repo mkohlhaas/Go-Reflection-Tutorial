@@ -1,6 +1,6 @@
-# Lesson 12: The Three Laws of Reflection
+# Lesson 13: The Three Laws of Reflection
 
-**Run:** `make run-12-laws`
+**Run:** `make run-13-laws`
 
 ## What you'll learn
 
@@ -32,8 +32,8 @@ These three laws are the complete mental model for reflection. If a reflection o
 | `v.Interface()` | `v.CanInterface()` |
 | `v.SetX(...)` | `v.CanSet()` |
 | `v.Field(i).SetX(...)` | Field exported AND parent `CanSet()` |
-| `v.MapIndex(k)` | Always valid (returns invalid `Value` for missing keys) |
-| `v.Elem()` | `v.Kind() == Ptr` or `Interface`, and not nil |
+| `v.MapIndex(k)` | Returns invalid `Value` for missing keys; result is never settable or addressable — use `SetMapIndex` to mutate |
+| `v.Elem()` | `v.Kind()` is `Ptr` or `Interface`; nil pointers/interfaces return a zero `Value` (not a panic) |
 
 ## Example
 

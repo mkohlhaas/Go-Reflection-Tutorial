@@ -1,12 +1,12 @@
-# Lesson 11: Creating Types at Runtime
+# Lesson 12: Creating Types at Runtime
 
-**Run:** `make run-11-creating-types`
+**Run:** `make run-12-creating-types`
 
 ## What you'll learn
 
 - `reflect.Zero(t)` — zero value of type `t`
 - `reflect.New(t)` — pointer to a zero value
-- Type composition: `SliceOf`, `ArrayOf`, `PtrTo`, `MapOf`, `FuncOf`, `ChanOf`
+- Type composition: `SliceOf`, `ArrayOf`, `PointerTo`, `MapOf`, `FuncOf`, `ChanOf`
 - `reflect.StructOf` with `reflect.StructField` — build struct types at runtime, including:
   - Field names, types, and tags
   - Exported vs unexported (`PkgPath` empty = exported)

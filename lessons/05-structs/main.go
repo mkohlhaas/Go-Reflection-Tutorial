@@ -1,9 +1,9 @@
-// Lesson 4: Structs Deep Dive
+// Lesson 5: Structs Deep Dive
 //
 // Goal: Inspect struct fields, read struct tags, handle embedded/anonymous
 // fields, and look up methods by name.
 //
-// Run: go run ./lessons/04-structs
+// Run: go run ./lessons/05-structs
 
 package main
 
@@ -62,9 +62,12 @@ func main() {
 	vName := vp.FieldByName("Name")
 	fmt.Printf("FieldByName(\"Name\") = %v\n", vName.Interface())
 
-	// Nested field: Address.City -> index [4, 0]
-	vCity := vp.FieldByIndex([]int{4, 0})
-	fmt.Printf("FieldByIndex([4,0]) (Address.City) = %v\n", vCity.Interface())
+	// Nested field: derive the index path instead of hardcoding field positions
+	addrField, _ := tp.FieldByName("Address")
+	cityField, _ := addrField.Type.FieldByName("City")
+	path := []int{addrField.Index[0], cityField.Index[0]}
+	vCity := vp.FieldByIndex(path)
+	fmt.Printf("FieldByIndex(%v) (Address.City) = %v\n", path, vCity.Interface())
 
 	// ------------------------------------------------------------------
 	// 3. Reading struct tags
@@ -126,6 +129,7 @@ func main() {
 	fmt.Printf("Field 'note': Exported=%v\n", fNote.PkgPath == "") // PkgPath == "" means exported
 	vNote := vp.FieldByName("note")
 	fmt.Printf("  CanInterface=%v\n", vNote.CanInterface())
+	fmt.Printf("  typed accessor String() = %q (works without Interface())\n", vNote.String())
 	// vNote.Interface() would panic — unexported
 
 	// ------------------------------------------------------------------
@@ -139,7 +143,11 @@ func main() {
 	}
 
 	mGreet, ok := tp.MethodByName("Greet")
-	fmt.Printf("\nMethodByName(\"Greet\"): found=%v  name=%s\n", ok, mGreet.Name)
+	if ok {
+		fmt.Printf("\nMethodByName(\"Greet\"): found=%v  name=%s\n", ok, mGreet.Name)
+	} else {
+		fmt.Println("\nMethodByName(\"Greet\"): not found")
+	}
 
 	// ------------------------------------------------------------------
 	// 7. Field offset (advanced, rarely needed)
@@ -148,5 +156,5 @@ func main() {
 	fID, _ := tp.FieldByName("ID")
 	fmt.Printf("Field ID Offset = %d bytes\n", fID.Offset)
 
-	fmt.Println("\nDone — see lessons/05-settability for modifying values")
+	fmt.Println("\nDone — see lessons/06-settability for modifying values")
 }

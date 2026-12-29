@@ -28,7 +28,7 @@ make run-03-inspecting-types
 | 9 | [Functions & Methods](./lessons/09-functions-methods) | Dynamic invocation, `Call`, variadic, `MakeFunc` |
 | 10 | [Interfaces](./lessons/10-interfaces) | Unwrapping interfaces, type assertions via reflection |
 | 11 | [Channels](./lessons/11-channels) | `MakeChan`, `Select`, send/receive reflection |
-| 12 | [Creating Types at Runtime](./lessons/12-creating-types) | `StructOf`, `SliceOf`, `MapOf`, `FuncOf`, `PtrTo` |
+| 12 | [Creating Types at Runtime](./lessons/12-creating-types) | `StructOf`, `SliceOf`, `MapOf`, `FuncOf`, `PointerTo` |
 | 13 | [The Three Laws of Reflection](./lessons/13-laws) | The mental model that makes everything click |
 | 14 | [Performance & Best Practices](./lessons/14-best-practices) | When to use reflection, when to avoid it, `unsafe` |
 | 15 | [Real-World Examples](./lessons/15-real-world) | Tag-based marshaling, dynamic method calls, generic sort |

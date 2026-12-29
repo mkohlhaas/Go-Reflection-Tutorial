@@ -38,7 +38,7 @@ func main() {
 	// Kind is the "category" of a type (Int, Struct, Slice, Map, Ptr, ...).
 	// Type is the full identity, including package path and name for named types.
 	//
-	// Example: type MyInt int  -> Kind is int, Type is main.myInt
+	// Example: type myInt int  -> Kind is int, Type is main.myInt
 
 	type myInt int
 	var mi any = myInt(7)
@@ -79,7 +79,7 @@ func main() {
 	fmt.Printf("ValueOf(nil any) = %v\n", reflect.ValueOf(nilIface))                     // <invalid reflect.Value>
 	fmt.Printf("ValueOf(nil any).IsValid() = %v\n", reflect.ValueOf(nilIface).IsValid()) // false
 	fmt.Printf("ValueOf(nil any).Kind() = %v\n", reflect.ValueOf(nilIface).Kind())       // invalid
-	// fmt.Printf("ValueOf(nil any).Kind() = %v\n", reflect.ValueOf(nilIface).IsNil())   // ⚠️ panics (.IsNil() needs nillable values)
+	// fmt.Printf("ValueOf(nil any).IsNil() = %v\n", reflect.ValueOf(nilIface).IsNil())   // ⚠️ panics (IsNil on zero Value)
 
 	// ------------------------------------------------------------------
 	// 5. Getting the concrete value back

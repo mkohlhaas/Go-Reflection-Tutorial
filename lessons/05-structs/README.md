@@ -1,6 +1,6 @@
-# Lesson 4: Structs Deep Dive
+# Lesson 5: Structs Deep Dive
 
-**Run:** `make run-04-structs`
+**Run:** `make run-05-structs`
 
 ## What you'll learn
 
@@ -17,7 +17,7 @@ Structs are the most common reflection target. You can enumerate fields, read th
 
 ## Gotchas
 
-- `FieldByIndex([]int{4, 0})` navigates nested fields: field 4, then field 0 within it
+- `FieldByIndex(path)` navigates nested fields: build `path` from `StructField.Index` slices rather than hardcoding indexes
 - Unexported fields can be **read** via `.Int()` / `.String()` etc., but `Interface()` panics — use the typed accessors instead
 - Anonymous fields are accessible by their type name via `FieldByName`
 - Struct tags are raw strings — use `reflect.StructTag.Get()` to parse them properly (it handles the `key:"value"` syntax including multiple space-separated tags)

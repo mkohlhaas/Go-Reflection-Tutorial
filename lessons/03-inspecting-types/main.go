@@ -1,9 +1,9 @@
-// Lesson 2: Inspecting Types
+// Lesson 3: Inspecting Types
 //
 // Goal: Master the reflect.Type interface — Kind, Name, PkgPath, String,
 // Comparable, Implements, NumMethod, Method, and composite type introspection.
 //
-// Run: go run ./lessons/02-inspecting-types
+// Run: go run ./lessons/03-inspecting-types
 
 package main
 
@@ -28,6 +28,11 @@ type Employee struct {
 
 func (e Employee) Work() string { return e.Name + " is working" }
 
+// StringReader implements Reader using a pointer receiver.
+type StringReader struct{}
+
+func (r *StringReader) Read(p []byte) (int, error) { return 0, nil }
+
 func main() {
 	// ------------------------------------------------------------------
 	// 1. reflect.Type basics
@@ -38,7 +43,7 @@ func main() {
 
 	fmt.Printf("Type:      %v\n", t)
 	fmt.Printf("Kind:      %v\n", t.Kind())
-	fmt.Printf("Name:      %q\n", t.Name())    // empty for unnamed types (int is named though)
+	fmt.Printf("Name:      %q\n", t.Name())    // built-in int is named; unnamed types like []int have empty Name
 	fmt.Printf("PkgPath:   %q\n", t.PkgPath()) // "" for built-in types
 	fmt.Printf("String:    %q\n", t.String())
 
@@ -67,7 +72,7 @@ func main() {
 	show("Person", Person{})
 	show("chan int", chan int(nil))
 	show("func(int) int", func(i int) int { return i })
-	show("any (non-nil)", any(42))
+	show("any(42) unwrapped", any(42)) // TypeOf unwraps the interface -> Kind is int
 	// Careful: a nil interface has no underlying type
 	fmt.Println("Kind of nil any: (no type - reflect.TypeOf returns nil)")
 
@@ -85,7 +90,11 @@ func main() {
 
 	// MethodByName
 	m, ok := tp.MethodByName("Greet")
-	fmt.Printf("\nMethodByName(\"Greet\"): found=%v  name=%s  type=%v\n", ok, m.Name, m.Type)
+	if ok {
+		fmt.Printf("\nMethodByName(\"Greet\"): found=%v  name=%s  type=%v\n", ok, m.Name, m.Type)
+	} else {
+		fmt.Println("\nMethodByName(\"Greet\"): not found")
+	}
 
 	// Embedded/promoted methods
 	fmt.Println("\n--- Promoted methods (embedded struct) ---")
@@ -109,8 +118,8 @@ func main() {
 	type Reader interface{ Read([]byte) (int, error) }
 	rt := reflect.TypeOf((*Reader)(nil)).Elem() // the Reader interface type
 	fmt.Printf("\n*Reader interface type: %v\n", rt)
-	fmt.Printf("Person implements Reader: %v\n", reflect.TypeOf(p).Implements(rt))
-	fmt.Printf("*Person implements Reader: %v\n", reflect.TypeOf(&p).Implements(rt))
+	fmt.Printf("StringReader implements Reader:  %v\n", reflect.TypeOf(StringReader{}).Implements(rt))  // false (pointer receiver)
+	fmt.Printf("*StringReader implements Reader: %v\n", reflect.TypeOf(&StringReader{}).Implements(rt)) // true
 
 	// ------------------------------------------------------------------
 	// 6. Type identity and assignability
@@ -120,5 +129,5 @@ func main() {
 	b := reflect.TypeOf(myInt(0))
 	fmt.Printf("int == myInt: %v (AssignableTo: %v)\n", a == b, b.AssignableTo(a))
 
-	fmt.Println("\nDone — see lessons/03-inspecting-values for reflect.Value")
+	fmt.Println("\nDone — see lessons/04-inspecting-values for reflect.Value")
 }

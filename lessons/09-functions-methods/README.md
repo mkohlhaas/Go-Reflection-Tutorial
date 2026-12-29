@@ -1,6 +1,6 @@
-# Lesson 8: Functions and Methods
+# Lesson 9: Functions and Methods
 
-**Run:** `make run-08-functions-methods`
+**Run:** `make run-09-functions-methods`
 
 ## What you'll learn
 
@@ -19,7 +19,7 @@
 
 - Methods are returned **sorted by name** — don't rely on `Method(i)` for a specific method; use `MethodByName()`
 - `Call` panics if the argument count or types don't match exactly — validate with `NumIn()` / `In(i)` first
-- For variadic functions, use `CallSlice` with a single slice argument containing the variadic elements
+- For variadic functions, `Call` accepts individual arguments (it builds the slice), while `CallSlice` takes a single slice argument containing the variadic elements; the `Invoke` helper uses `Call`, so pass variadic values individually
 - `MakeFunc`'s callback receives `[]reflect.Value` and must return `[]reflect.Value` — convert between `int64` (from `.Int()`) and your concrete types as needed
 - Function values created with `MakeFunc` are not inlinable and have reflection call overhead — don't use them in hot paths
 

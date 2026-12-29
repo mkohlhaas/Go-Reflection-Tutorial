@@ -25,9 +25,9 @@ Two rules:
 
 | State | Example | `x == nil` | `.TypeOf(x)` | `.ValueOf(x)` | `.IsNil()` |
 |---|---|---|---|---|---|
-| **Untyped nil** | `var x any = nil` | `true` | `nil` | Invalid (zero `reflect.Value`) | ??? |
-| **Typed nil** | `var x any = (*int)(nil)` | `false` (!!!) | `*int` | Valid `reflect.Value` | ??? |
-| **Non-nil value** | `var x any = 42` | `false` | `int` | Valid `reflect.Value` | ??? |
+| **Untyped nil** | `var x any = nil` | `true` | `nil` | Invalid (zero `reflect.Value`) | **Panics** (invalid Value) |
+| **Typed nil** | `var x any = (*int)(nil)` | `false` (!!!) | `*int` | Valid `reflect.Value` | `true` |
+| **Non-nil value** | `var x any = 42` | `false` | `int` | Valid `reflect.Value` | **Panics** (`int` is not nillable) |
 
 The zero reflect.Value is Go's way of saying "there's nothing here" without using a nil pointer.
 
@@ -72,7 +72,7 @@ Because `reflect.ValueOf(x)` boxes `x` into an `any` first, the two cases behave
 | Scenario | `v := reflect.ValueOf(x)` | `v.IsValid()` | `v.IsNil()` |
 | --- | --- | --- | --- |
 | **Untyped `nil`** (`x = nil`) | Invalid zero `reflect.Value` | `false` | **Panics!** |
-| **Typed `nil`** (`var p *int = nil; x = p`) | Valid `reflect.Value` of kind `reflect.Ptr` | `true` | `true` |
+| **Typed `nil`** (`var p *int = nil; x = p`) | Valid `reflect.Value` of kind `reflect.Pointer` | `true` | `true` |
 
 - `v.IsNil()` panics on an invalid `reflect.Value` because there is no type information to tell whether the value can even be nil.
 - **Safe pattern:** always check `v.IsValid()` first, then only call `v.IsNil()` when `v.Kind()` is one of `Chan`, `Func`, `Interface`, `Map`, `Ptr`, or `Slice`.
@@ -91,3 +91,5 @@ func isNil(x any) bool {
     return false
 }
 ```
+
+After the `x == nil` fast path, `reflect.ValueOf(x)` is guaranteed valid, so `isNil` doesn't need a separate `v.IsValid()` call; checking `IsValid()` explicitly before `Kind()`/`IsNil()` is the equivalent defensive pattern.

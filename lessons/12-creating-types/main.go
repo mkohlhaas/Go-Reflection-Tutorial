@@ -1,16 +1,16 @@
-// Lesson 11: Creating Types at Runtime
+// Lesson 12: Creating Types at Runtime
 //
 // Goal: Build new types and values dynamically with reflect.
 //
 // Key operations:
 //   - reflect.Zero(t) — zero value of type t
 //   - reflect.New(t) — pointer to zero value
-//   - reflect.SliceOf, reflect.ArrayOf, reflect.PtrTo, reflect.MapOf,
+//   - reflect.SliceOf, reflect.ArrayOf, reflect.PointerTo, reflect.MapOf,
 //     reflect.FuncOf, reflect.ChanOf — compose types
 //   - reflect.StructOf with reflect.StructField — build structs (incl. tags,
 //     anonymous fields, exported/unexported)
 //
-// Run: go run ./lessons/11-creating-types
+// Run: go run ./lessons/12-creating-types
 
 package main
 
@@ -36,7 +36,7 @@ func main() {
 	fmt.Printf("New(int).Elem() = %v\n", newInt.Elem().Interface())
 
 	// ------------------------------------------------------------------
-	// 2. Compose types: SliceOf, ArrayOf, PtrTo, MapOf, FuncOf, ChanOf
+	// 2. Compose types: SliceOf, ArrayOf, PointerTo, MapOf, FuncOf, ChanOf
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Type composition ---")
 
@@ -49,8 +49,8 @@ func main() {
 	arrType := reflect.ArrayOf(4, intType)
 	fmt.Printf("ArrayOf(4, int) = %v\n", arrType) // [4]int
 
-	ptrType := reflect.PtrTo(stringType)
-	fmt.Printf("PtrTo(string) = %v\n", ptrType) // *string
+	ptrType := reflect.PointerTo(stringType)
+	fmt.Printf("PointerTo(string) = %v\n", ptrType) // *string
 
 	mapType := reflect.MapOf(stringType, intType)
 	fmt.Printf("MapOf(string, int) = %v\n", mapType) // map[string]int
@@ -98,7 +98,7 @@ func main() {
 			Name:    "secret",
 			Type:    stringType,
 			Tag:     `json:"-"`,
-			PkgPath: "github.com/schmidh/go-reflection-tutorial", // non-empty => unexported
+			PkgPath: "github.com/schmidh/go-reflection-tutorial", // non-empty import path => unexported
 		},
 		{
 			Name:      "Embedded",
@@ -154,7 +154,7 @@ func main() {
 	obj := NewOf(Config{})
 	fmt.Printf("NewOf(Config{}) = %+v\n", obj)
 
-	fmt.Println("\nDone — see lessons/12-laws for the three laws of reflection")
+	fmt.Println("\nDone — see lessons/13-laws for the three laws of reflection")
 }
 
 // Config is used by the NewOf helper below.
