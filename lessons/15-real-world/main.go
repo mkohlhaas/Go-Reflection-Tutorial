@@ -24,8 +24,10 @@ import (
 // Example 1: Mini tag-based marshaler
 // ------------------------------------------------------------------
 
-// Marshal writes a struct to a string using the "json" tag as the key.
-// Only exported fields are included. Tag "-" means skip.
+// Marshal writes a flat struct to a string using the "json" tag as the key.
+// Only exported fields with a json tag are included; tag "-" means skip.
+// This is a minimal JSON-like teaching demo, not a drop-in replacement for
+// encoding/json: omitempty is not implemented and nested values use %v.
 func Marshal(v any) (string, error) {
 	rv := reflect.ValueOf(v)
 	if rv.Kind() == reflect.Pointer {
@@ -156,8 +158,9 @@ func isNilable(k reflect.Kind) bool {
 // Example 3: Generic sort by field name (ascending)
 // ------------------------------------------------------------------
 
-// SortByField sorts a slice of structs by the named field (ascending).
-// It uses reflection to read the field value of each element.
+// SortByField sorts a slice of structs (or pointers to structs) by the named
+// field (ascending). It supports signed/unsigned integer, float, and string
+// fields, and returns an error for unsupported kinds or nil pointer elements.
 func SortByField(slice any, fieldName string) error {
 	v := reflect.ValueOf(slice)
 	if v.Kind() != reflect.Pointer || v.IsNil() {

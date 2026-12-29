@@ -55,10 +55,14 @@ make run-15-real-world
 make run-all
 
 # Other Makefile targets
-make test              # run go test across all lessons
+make test              # run go test across all lessons (assertion tests included)
 make vet               # run go vet
 make fmt               # format all Go files
 ```
+
+Several lessons include `_test.go` files with assertions for the reflection
+behavior described in their READMEs. Lesson 14 also includes `testing.B`
+benchmarks (`go test -bench=. ./lessons/14-best-practices`).
 
 
 ## Prerequisites

@@ -4,7 +4,7 @@
 
 ## What you'll learn
 
-- Reflection is significantly slower than direct access (benchmark included: ~30x slower in the example)
+- Reflection is significantly slower than direct access (the example timing loop shows ~30x slower; proper benchmarks can show an even larger gap)
 - Cache `reflect.Type` values for repeated comparisons — they're comparable and safe to reuse
 - Check `CanSet()` before `Set*`, `CanInterface()` before `Interface()`, `IsValid()` before using results
 - Use `reflect.ValueOf(&x).Elem()` to obtain settable values
@@ -25,6 +25,13 @@ Use reflection sparingly — at registration/initialization time, not in hot pat
 
 ## Benchmark results (example)
 
+The program prints a quick timing comparison to illustrate the difference. For
+proper Go benchmarks, run:
+
+```bash
+go test -bench=. ./lessons/14-best-practices
+```
+
 On this machine, 10 million iterations:
 
 | Approach | Time |
@@ -32,7 +39,9 @@ On this machine, 10 million iterations:
 | Direct field access | ~28 ms |
 | Reflection | ~900 ms |
 
-That's roughly **30x slower**. Your numbers will vary, but reflection is never free.
+That's roughly **30x slower** in this illustrative loop. The `testing.B`
+benchmarks can show a larger ratio (commonly >100x) because the direct call can
+be inlined. Your numbers will vary, but reflection is never free.
 
 ## Decision checklist
 

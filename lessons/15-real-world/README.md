@@ -6,7 +6,7 @@
 
 Four practical examples combining everything from earlier lessons:
 
-1. **Tag-based marshaling** — a mini JSON-like serializer that reads `json` struct tags, quotes strings, and skips unexported fields and `-` tags (`omitempty` is not implemented)
+1. **Tag-based marshaling** — a minimal JSON-like serializer for flat structs that reads `json` struct tags, quotes strings, and skips unexported fields and `-` tags (`omitempty` is not implemented; not a replacement for `encoding/json`)
 2. **Dynamic method invocation** — call a method by name at runtime with argument type-checking, variadic support, and value/pointer receivers
 3. **Generic sort by field name** — sort a slice of structs by numeric or string fields, returning errors for unsupported kinds or nil pointer elements
 4. **Struct-to-map conversion** — recursively convert a struct's exported fields to `map[string]any` (nested structs only; pointers/slices are stored as-is)
