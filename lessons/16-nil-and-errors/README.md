@@ -155,3 +155,15 @@ Returning `false` when `e == nil` prevents extracting a typed `nil` as another e
 - The interface **must embed `error`** to satisfy `[E error]`.
 - Matches any error in the chain implementing the required methods, decoupling callers from concrete types.
 - No double-pointer indirection needed — pass the interface type directly instead of `&target`.
+
+## Key Takeaways
+
+- **Guard `nil` receivers first:** pointer-receiver methods (`Error()`, `Is()`, `As()`) can be called on a `nil` pointer. Without `if e == nil`, reading fields panics when a typed `nil` reaches `errors.Is`/`errors.As`.
+- **Never return a typed `nil` as `error`:** return `nil` explicitly, or declare the variable as the `error` interface (`var err error`) so the type slot stays empty.
+- **Safe reflection order:** `v.IsValid()` first, then check `v.Kind()` is nil-able, and only then call `v.IsNil()`.
+- **`errors.Is` unwraps automatically:** custom `Is` methods don't need to call `errors.Unwrap`. Match by category (e.g. status code), not pointer identity.
+- **Custom `As` receives a pointer-to-pointer (`**T`):** standard assignability is checked before `As` runs, so only handle conversions to *other* types inside it.
+- **`errors.Join` filters untyped `nil` only:** typed `nil` survives the `err != nil` check and produces a non-nil joined error. Joined errors form a tree (`Unwrap() []error`) traversed depth-first.
+- **`errors.AsType[E]` is the modern replacement for `errors.As`:** reflection-free, compile-time type-safe, still falls back to custom `As` methods. The typed-`nil` caveat still yields `(nil, true)`.
+- **Interface type parameters must embed `error`** and need no double-pointer indirection.
+- **Generics for concrete pointers, reflection for unknown `any`:** `func IsNilPtr[T any](p *T) bool` needs no reflection, but there is no generic constraint covering all nil-able types.
