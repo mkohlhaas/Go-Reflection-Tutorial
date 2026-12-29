@@ -25,7 +25,7 @@ Two rules:
 
 | State | Example | `x == nil` | `reflect.TypeOf(x)` | `reflect.ValueOf(x).IsNil()` |
 |-------|---------|-----------|---------------------|------------------------------|
-| **Untyped nil** | `var x any = nil` | `true` | `nil` | panics (invalid Value) |
+| **Untyped nil** | `var x any = nil` | `true` | `nil` | panics — `reflect.ValueOf` returns invalid `Value` |
 | **Typed nil** | `var x any = (*int)(nil)` | `false` ← trap! | `*int` | `true` |
 | **Non-nil value** | `var x any = 42` | `false` | `int` | panics (Kind is `int`) |
 
