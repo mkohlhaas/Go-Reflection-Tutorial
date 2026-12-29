@@ -45,6 +45,11 @@ if t == nil {
 }
 ```
 
+**The two rules to remember:**
+
+1. **`reflect.TypeOf(x)` can return `nil`** → always check `if t == nil` before calling methods on it.
+2. **`reflect.ValueOf(x)` never returns `nil`** → safe to call methods, but `.IsNil()` panics on non-nillable kinds (Int, String, Struct, etc.).
+
 
 Standard `if x == nil` checks do **not** catch typed nils, and reflection methods like `.IsNil()` panic on the wrong kinds. This lesson teaches you to check safely.
 
