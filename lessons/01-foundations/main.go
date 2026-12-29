@@ -75,9 +75,11 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Nil interface ---")
 	var nilIface any = nil
-	fmt.Printf("TypeOf(nil any) = %v\n", reflect.TypeOf(nilIface)) // <nil>
-	// reflect.ValueOf(nil any) returns the zero Value; IsValid() is false
+	fmt.Printf("TypeOf(nil any) = %v\n", reflect.TypeOf(nilIface))                       // <nil> (cannot chain any methods; would ⚠️ panic)
+	fmt.Printf("ValueOf(nil any) = %v\n", reflect.ValueOf(nilIface))                     // <invalid reflect.Value>
 	fmt.Printf("ValueOf(nil any).IsValid() = %v\n", reflect.ValueOf(nilIface).IsValid()) // false
+	fmt.Printf("ValueOf(nil any).Kind() = %v\n", reflect.ValueOf(nilIface).Kind())       // invalid
+	// fmt.Printf("ValueOf(nil any).Kind() = %v\n", reflect.ValueOf(nilIface).IsNil())   // ⚠️ panics (.IsNil() needs nillable values)
 
 	// ------------------------------------------------------------------
 	// 5. Getting the concrete value back
