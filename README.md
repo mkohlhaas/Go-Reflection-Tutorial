@@ -31,6 +31,7 @@ make run-03-inspecting-values
 | 12 | [The Three Laws of Reflection](./lessons/12-laws) | The mental model that makes everything click |
 | 13 | [Performance & Best Practices](./lessons/13-best-practices) | When to use reflection, when to avoid it, `unsafe` |
 | 14 | [Real-World Examples](./lessons/14-real-world) | Tag-based marshaling, dynamic method calls, generic sort |
+| 15 | [Nil Interface Pitfalls](./lessons/15-nil-pitfalls) | `.Kind()` on nil type, typed nil trap, `.IsNil()` panics, safe `isNil` helper |
 
 ## The Three Laws (preview)
 

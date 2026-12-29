@@ -48,6 +48,4 @@ t := reflect.TypeOf(x)  // int
 v := reflect.ValueOf(x) // 42
 ```
 
-## Related reading
-
-- [Nil Interface Pitfalls](./nil-pitfalls.md) — the three classic `nil` reflection panics (`.Kind()` on nil type, typed nil vs untyped nil, `.IsNil()` on non-nillable kinds) plus a safe `isNil` helper.
+For deeper nil-interface pitfalls, see [Lesson 15: Nil Interface Pitfalls](../15-nil-pitfalls).
