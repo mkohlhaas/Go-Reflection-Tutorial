@@ -26,7 +26,7 @@ import (
 
 // Marshal writes a struct to a string using the "json" tag as the key.
 // Only exported fields are included. Tag "-" means skip.
-func Marshal(v interface{}) (string, error) {
+func Marshal(v any) (string, error) {
 	rv := reflect.ValueOf(v)
 	if rv.Kind() == reflect.Ptr {
 		rv = rv.Elem()
@@ -85,7 +85,7 @@ func (s Service) Update(name string, age int) string {
 }
 
 // CallMethodByName looks up a method on obj by name and calls it with args.
-func CallMethodByName(obj interface{}, methodName string, args ...interface{}) ([]reflect.Value, error) {
+func CallMethodByName(obj any, methodName string, args ...any) ([]reflect.Value, error) {
 	v := reflect.ValueOf(obj)
 	if v.Kind() == reflect.Ptr {
 		v = v.Elem()
@@ -114,7 +114,7 @@ func CallMethodByName(obj interface{}, methodName string, args ...interface{}) (
 
 // SortByField sorts a slice of structs by the named field (ascending).
 // It uses reflection to read the field value of each element.
-func SortByField(slice interface{}, fieldName string) error {
+func SortByField(slice any, fieldName string) error {
 	v := reflect.ValueOf(slice)
 	if v.Kind() != reflect.Ptr || v.IsNil() {
 		return fmt.Errorf("SortByField needs a pointer to a slice")
@@ -176,9 +176,9 @@ type Order struct {
 // Example 4: Struct to map
 // ------------------------------------------------------------------
 
-// StructToMap converts an exported-struct to a map[string]interface{} using
+// StructToMap converts an exported-struct to a map[string]any using
 // field names as keys. Nested structs are converted recursively.
-func StructToMap(v interface{}) (map[string]interface{}, error) {
+func StructToMap(v any) (map[string]any, error) {
 	rv := reflect.ValueOf(v)
 	if rv.Kind() == reflect.Ptr {
 		rv = rv.Elem()
@@ -187,7 +187,7 @@ func StructToMap(v interface{}) (map[string]interface{}, error) {
 		return nil, fmt.Errorf("expected struct, got %T", v)
 	}
 	rt := rv.Type()
-	out := make(map[string]interface{}, rt.NumField())
+	out := make(map[string]any, rt.NumField())
 	for i := 0; i < rt.NumField(); i++ {
 		field := rt.Field(i)
 		if field.PkgPath != "" {

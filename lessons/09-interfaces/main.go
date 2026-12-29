@@ -56,7 +56,7 @@ func main() {
 	// reflect.ValueOf always unwraps one level of interface, so you can't get
 	// a Kind=Interface Value directly from it. Instead, take a pointer to an
 	// interface variable and Elem() it:
-	var s interface{} = "hello"
+	var s any = "hello"
 	vs := reflect.ValueOf(&s).Elem() // Kind = Interface
 	fmt.Printf("vs.Kind() = %v (Interface)\n", vs.Kind())
 	fmt.Printf("vs.Elem().Kind() = %v\n", vs.Elem().Kind())     // String
@@ -69,7 +69,7 @@ func main() {
 	// 3. Type assertion via reflection
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Type assertion via reflection ---")
-	var val interface{} = "not an int"
+	var val any = "not an int"
 	vVal := reflect.ValueOf(&val).Elem() // Kind = Interface
 
 	// Check the underlying concrete type
@@ -94,7 +94,7 @@ func main() {
 	fmt.Println("\n--- Nil interface edge cases ---")
 
 	// (a) A truly nil interface
-	var nilIface interface{} = nil
+	var nilIface any = nil
 	vNil := reflect.ValueOf(nilIface)
 	fmt.Printf("nil interface: TypeOf=%v\n", reflect.TypeOf(nilIface)) // <nil>
 	fmt.Printf("nil interface: IsValid=%v\n", vNil.IsValid())          // false
@@ -115,11 +115,11 @@ func main() {
 	vTypedNilSafe := reflect.ValueOf(&nilReader).Elem() // Kind = Interface
 	fmt.Printf("via &nilReader.Elem(): Kind=%v  IsNil=%v\n", vTypedNilSafe.Kind(), vTypedNilSafe.IsNil())
 
-	// (c) Concrete nil pointer wrapped in interface{} — IsNil works on the unwrapped value
+	// (c) Concrete nil pointer wrapped in any — IsNil works on the unwrapped value
 	var nilPtr *StringReader = nil
-	var iface2 interface{} = nilPtr
+	var iface2 any = nilPtr
 	vIface2 := reflect.ValueOf(&iface2).Elem() // Kind = Interface
-	fmt.Printf("iface2 (nil *StringReader in interface{}): IsNil=%v\n", vIface2.IsNil())
+	fmt.Printf("iface2 (nil *StringReader in any): IsNil=%v\n", vIface2.IsNil())
 
 	// ------------------------------------------------------------------
 	// 5. Checking if a value implements an interface

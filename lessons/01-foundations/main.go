@@ -68,16 +68,16 @@ func main() {
 	showKind([3]int{1, 2, 3})
 	showKind(any(42))
 	// Careful: a nil interface has no underlying type
-	fmt.Println("Kind of nil interface{}: (no type - reflect.TypeOf returns nil)")
+	fmt.Println("Kind of nil any: (no type - reflect.TypeOf returns nil)")
 
 	// ------------------------------------------------------------------
 	// 4. Nil interface values
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Nil interface ---")
 	var nilIface any = nil
-	fmt.Printf("TypeOf(nil interface{}) = %v\n", reflect.TypeOf(nilIface)) // <nil>
-	// reflect.ValueOf(nil interface{}) returns the zero Value; IsValid() is false
-	fmt.Printf("ValueOf(nil interface{}).IsValid() = %v\n", reflect.ValueOf(nilIface).IsValid())
+	fmt.Printf("TypeOf(nil any) = %v\n", reflect.TypeOf(nilIface)) // <nil>
+	// reflect.ValueOf(nil any) returns the zero Value; IsValid() is false
+	fmt.Printf("ValueOf(nil any).IsValid() = %v\n", reflect.ValueOf(nilIface).IsValid())
 
 	// ------------------------------------------------------------------
 	// 5. Getting the concrete value back

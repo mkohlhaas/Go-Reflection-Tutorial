@@ -117,7 +117,7 @@ func main() {
 	printAll.CallSlice([]reflect.Value{reflect.ValueOf([]string{"Go", "reflection", "is", "fun"})})
 
 	// ------------------------------------------------------------------
-	// 6. Calling a function via interface{} (generic invocation helper)
+	// 6. Calling a function via any (generic invocation helper)
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Generic invoke helper ---")
 	result := Invoke(Calculator{}.Add, 21, 21)
@@ -128,7 +128,7 @@ func main() {
 
 // Invoke calls a function by reflect.Value with the given arguments,
 // returning the first result (or nil if none). It panics on type mismatch.
-func Invoke(fn interface{}, args ...interface{}) interface{} {
+func Invoke(fn any, args ...any) any {
 	vf := reflect.ValueOf(fn)
 	if vf.Kind() != reflect.Func {
 		panic("Invoke: not a function")

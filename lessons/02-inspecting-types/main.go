@@ -33,7 +33,7 @@ func main() {
 	// 1. reflect.Type basics
 	// ------------------------------------------------------------------
 	fmt.Println("--- reflect.Type basics ---")
-	var x interface{} = 42
+	var x any = 42
 	t := reflect.TypeOf(x)
 
 	fmt.Printf("Type:      %v\n", t)
@@ -56,7 +56,7 @@ func main() {
 	// 3. Composite kinds
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Composite kinds ---")
-	show := func(label string, v interface{}) {
+	show := func(label string, v any) {
 		t := reflect.TypeOf(v)
 		fmt.Printf("%-18s Kind=%-10s NumMethod=%d\n", label, t.Kind(), t.NumMethod())
 	}
@@ -67,9 +67,9 @@ func main() {
 	show("Person", Person{})
 	show("chan int", chan int(nil))
 	show("func(int) int", func(i int) int { return i })
-	show("interface{} (non-nil)", interface{}(42))
+	show("any (non-nil)", any(42))
 	// Careful: a nil interface has no underlying type
-	fmt.Println("Kind of nil interface{}: (no type - reflect.TypeOf returns nil)")
+	fmt.Println("Kind of nil any: (no type - reflect.TypeOf returns nil)")
 
 	// ------------------------------------------------------------------
 	// 4. Method sets (NumMethod, Method, MethodByName)

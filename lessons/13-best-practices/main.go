@@ -30,7 +30,7 @@ type User struct {
 // ------------------------------------------------------------------
 // Anti-pattern: reflection in a hot loop
 // ------------------------------------------------------------------
-func GetNameReflect(u interface{}) string {
+func GetNameReflect(u any) string {
 	v := reflect.ValueOf(u).Elem().FieldByName("Name")
 	return v.String()
 }
@@ -44,14 +44,14 @@ func GetNameDirect(u User) string {
 // ------------------------------------------------------------------
 var userType = reflect.TypeOf(User{})
 
-func IsUser(v interface{}) bool {
+func IsUser(v any) bool {
 	return reflect.TypeOf(v) == userType
 }
 
 // ------------------------------------------------------------------
 // Best practice: recover from reflection panics
 // ------------------------------------------------------------------
-func SafeField(u interface{}, name string) (string, bool) {
+func SafeField(u any, name string) (string, bool) {
 	defer func() {
 		recover() // catch panics from invalid reflect operations
 	}()
@@ -143,13 +143,13 @@ func NewTypeRegistry() *TypeRegistry {
 	return &TypeRegistry{types: make(map[reflect.Type]struct{})}
 }
 
-func (r *TypeRegistry) Register(v interface{}) {
+func (r *TypeRegistry) Register(v any) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.types[reflect.TypeOf(v)] = struct{}{}
 }
 
-func (r *TypeRegistry) IsRegistered(v interface{}) bool {
+func (r *TypeRegistry) IsRegistered(v any) bool {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	_, ok := r.types[reflect.TypeOf(v)]

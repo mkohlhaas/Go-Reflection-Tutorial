@@ -32,15 +32,15 @@ func main() {
 	// ==================================================================
 	fmt.Println("=== Law 1: interface <-> reflection <-> interface ===")
 
-	// Step A: interface value -> reflection object
-	var x interface{} = 3.14
+	// Step A: any value -> reflection object
+	var x any = 3.14
 	v := reflect.ValueOf(x) // reflection object (reflect.Value)
 	t := reflect.TypeOf(x)  // reflection object (reflect.Type)
-	fmt.Printf("A: interface %v -> Value %v (kind %v), Type %v\n", x, v, v.Kind(), t)
+	fmt.Printf("A: any %v -> Value %v (kind %v), Type %v\n", x, v, v.Kind(), t)
 
-	// Step B: reflection object -> interface value
-	back := v.Interface() // back to interface{}
-	fmt.Printf("B: Value %v -> interface %v (type %T)\n", v, back, back)
+	// Step B: reflection object -> any value
+	back := v.Interface() // back to any
+	fmt.Printf("B: Value %v -> any %v (type %T)\n", v, back, back)
 
 	// Type assertion to get concrete type back
 	f := back.(float64)
@@ -133,7 +133,7 @@ func main() {
 // SetFieldByName sets an exported field of a struct (pointer required) by name.
 // Returns an error if the struct isn't settable, the field doesn't exist, the
 // field is unexported, or the value type doesn't match.
-func SetFieldByName(obj interface{}, name string, value interface{}) error {
+func SetFieldByName(obj any, name string, value any) error {
 	v := reflect.ValueOf(obj)
 	// Must be a pointer to a settable struct
 	if v.Kind() != reflect.Ptr || v.IsNil() {

@@ -70,14 +70,14 @@ func main() {
 	vfn := reflect.ValueOf(fn)
 	fmt.Printf("func()(nil).IsNil() = %v\n", vfn.IsNil())
 
-	var iface interface{} = nil
+	var iface any = nil
 	viface := reflect.ValueOf(iface)
-	fmt.Printf("interface{}(nil).IsValid() = %v (zero Value, IsNil not applicable)\n", viface.IsValid())
+	fmt.Printf("any(nil).IsValid() = %v (zero Value, IsNil not applicable)\n", viface.IsValid())
 
 	// IsNil works on non-zero pointer/slice/map/chan/func/interface Values:
-	var iface2 interface{} = (*int)(nil)
+	var iface2 any = (*int)(nil)
 	viface2 := reflect.ValueOf(iface2)
-	fmt.Printf("interface{}(nil *int).IsNil() = %v\n", viface2.IsNil())
+	fmt.Printf("any(nil *int).IsNil() = %v\n", viface2.IsNil())
 
 	// IsNil on non-nil-kind panics:
 	// reflect.ValueOf(42).IsNil() // PANIC (Kind is Int, not a nil-able kind)
@@ -112,7 +112,7 @@ func main() {
 	// 7. Type assertions via reflection
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Type assertion via reflection ---")
-	var anything interface{} = "hello"
+	var anything any = "hello"
 	vAny := reflect.ValueOf(anything)
 	if s, ok := vAny.Interface().(string); ok {
 		fmt.Printf("It's a string: %q\n", s)

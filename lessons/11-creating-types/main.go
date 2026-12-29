@@ -164,8 +164,8 @@ type Config struct {
 }
 
 // NewOf allocates a new zero value of the type of example and returns it
-// as an interface{}. This is reflection-based "new T".
-func NewOf(example interface{}) interface{} {
+// as an any. This is reflection-based "new T".
+func NewOf(example any) any {
 	t := reflect.TypeOf(example)
 	return reflect.New(t).Elem().Interface()
 }
