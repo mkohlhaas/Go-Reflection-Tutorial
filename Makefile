@@ -77,4 +77,4 @@ help:
 	@echo ""
 	@echo "Example:"
 	@echo "  make run-12-laws     # runs lessons/12-laws"
-	@echo "  make run-all         # runs all 16 lessons"
+	@echo "  make run-all         # runs all 15 lessons"

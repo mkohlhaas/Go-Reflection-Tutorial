@@ -31,6 +31,49 @@ Two rules:
 
 The zero reflect.Value is Go's way of saying "there's nothing here" without using a nil pointer.
 
+## Typed vs untyped nil
+
+An interface holds **both a type and a value**. An interface holding a `nil` pointer is therefore **not equal to `nil`**.
+
+```mermaid
+flowchart TB
+    subgraph Untyped["1. UNTYPED NIL: var i any = nil"]
+        UI["interface i"]
+        UT["Type: nil"]
+        UV["Value: nil"]
+        URC["i == nil → true"]
+        UI --> UT & UV
+        UI -.-> URC
+    end
+
+    subgraph Typed["2. TYPED NIL: var p *int = nil, var i any = p"]
+        TI["interface i"]
+        TT["Type: *int"]
+        TV["Value: nil"]
+        TRC["i == nil → false!"]
+        TI --> TT & TV
+        TI -.-> TRC
+    end
+
+    classDef default fill:#f9f9f9,stroke:#333,stroke-width:2px
+    classDef untyped fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    class UI,UT,UV,URC untyped
+    classDef typed fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    class TI,TT,TV,TRC typed
+    classDef result fill:#ffebee,stroke:#b71c1c,stroke-width:2px
+    class URC,TRC result
+```
+
+Because `reflect.ValueOf(x)` boxes `x` into an `any` first, the two cases behave very differently:
+
+| Scenario | `v := reflect.ValueOf(x)` | `v.IsValid()` | `v.IsNil()` |
+| --- | --- | --- | --- |
+| **Untyped `nil`** (`x = nil`) | Invalid zero `reflect.Value` | `false` | **Panics!** |
+| **Typed `nil`** (`var p *int = nil; x = p`) | Valid `reflect.Value` of kind `reflect.Ptr` | `true` | `true` |
+
+- `v.IsNil()` panics on an invalid `reflect.Value` because there is no type information to tell whether the value can even be nil.
+- **Safe pattern:** always check `v.IsValid()` first, then only call `v.IsNil()` when `v.Kind()` is one of `Chan`, `Func`, `Interface`, `Map`, `Ptr`, or `Slice`.
+
 You need **both** checks in the safe pattern. Here `isNil` (lowercase) is our **custom helper** — it's not the same as `reflect.Value.IsNil()` (uppercase), which is the reflection package method that panics on non-nillable kinds:
 
 ```go
@@ -45,5 +88,3 @@ func isNil(x any) bool {
     return false
 }
 ```
-
-For a deeper dive into typed nils in error interfaces (`errors.Is`/`As`/`Join`/`AsType`, custom `Is`/`As`), see [Lesson 16: Nil Types and Error Interfaces](../16-nil-and-errors).
