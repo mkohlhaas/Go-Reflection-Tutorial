@@ -24,6 +24,28 @@ Plus a safe `isNil` helper that combines all three checks into one panic-free fu
 
 > **Note on the untyped nil row:** `reflect.TypeOf(nil any)` returns `nil` — a nil `*reflect.rtype`, not a usable `reflect.Type`. Calling `.Kind()` on it dereferences nil and panics. That's why you must check `if t == nil` before calling `t.Kind()`.
 
+## Can I call `.Kind()` after `TypeOf()` / `ValueOf()`?
+
+| Function | Returns `nil`? | Safe to call `.Kind()` directly? | What to do instead |
+|----------|---------------|----------------------------------|--------------------|
+| `reflect.ValueOf(x)` | No — always returns a valid `reflect.Value` | ✅ Yes | None needed |
+| `reflect.TypeOf(x)` | Yes — when `x` is untyped `nil` | ❌ No | Check `if t == nil` first |
+
+```go
+// Safe: ValueOf never returns nil
+v := reflect.ValueOf(x)
+k := v.Kind() // always works
+
+// Unsafe: TypeOf can return nil
+t := reflect.TypeOf(x)
+if t == nil {
+    // x was untyped nil
+} else {
+    k := t.Kind() // safe now
+}
+```
+
+
 Standard `if x == nil` checks do **not** catch typed nils, and reflection methods like `.IsNil()` panic on the wrong kinds. This lesson teaches you to check safely.
 
 ## `== nil` vs `.IsNil()` — the key distinction
