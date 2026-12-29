@@ -8,23 +8,23 @@ Mermaid
 
 ```mermaid
 flowchart TB
-    A[Concrete Go Value<br/>e.g., var x int = 42]
-    B[Boxed into<br/>interface{} / any]
-    C[reflect.ValueOf(x)]
-    D[reflect.Type<br/>The Blueprint]
-    E[reflect.Value<br/>The Handle]
+    A["Concrete Go Value<br/>e.g., var x int = 42"]
+    B["Boxed into<br/>interface{} / any"]
+    C["reflect.ValueOf(x)"]
+    D["reflect.Type<br/>The Blueprint"]
+    E["reflect.Value<br/>The Handle"]
 
     A -->|boxed| B
     B --> C
     C --> D & E
 
-    D --> D1[Kind()]
-    D --> D2[Name()]
-    D --> D3[NumField()]
+    D --> D1["Kind()"]
+    D --> D2["Name()"]
+    D --> D3["NumField()"]
 
-    E --> E1[Int(), String]
-    E --> E2[Field(i)]
-    E --> E3[CanSet()]
+    E --> E1["Int(), String"]
+    E --> E2["Field(i)"]
+    E --> E3["CanSet()"]
 
     classDef default fill:#f9f9f9,stroke:#333,stroke-width:2px
     classDef box fill:#e1f5fe,stroke:#01579b,stroke-width:2px
@@ -53,24 +53,23 @@ Mermaid
 
 ```mermaid
 flowchart TB
-    subgraph Untyped["1. UNTYPED NIL<br/>var i any = nil"]
-        UI[interface i]
-        UT[Type: nil]
-        UV[Value: nil]
+    subgraph Untyped["1. UNTYPED NIL: var i any = nil"]
+        UI["interface i"]
+        UT["Type: nil"]
+        UV["Value: nil"]
+        URC["i == nil → true"]
         UI --> UT & UV
-        URC[i == nil ──► true]
+        UI -.-> URC
     end
 
-    subgraph Typed["2. TYPED NIL<br/>var p *int = nil<br/>var i any = p"]
-        TI[interface i]
-        TT[Type: *int]
-        TV[Value: nil]
+    subgraph Typed["2. TYPED NIL: var p *int = nil, var i any = p"]
+        TI["interface i"]
+        TT["Type: *int"]
+        TV["Value: nil"]
+        TRC["i == nil → false!"]
         TI --> TT & TV
-        TRC[i == nil ──► false!]
+        TI -.-> TRC
     end
-
-    UI == URC
-    TI == TRC
 
     classDef default fill:#f9f9f9,stroke:#333,stroke-width:2px
     classDef untyped fill:#e1f5fe,stroke:#01579b,stroke-width:2px
