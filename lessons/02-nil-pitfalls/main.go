@@ -12,6 +12,15 @@ import (
 	"reflect"
 )
 
+// nillableKinds reports whether k is a kind that can be nil.
+func nillableKinds(k reflect.Kind) bool {
+	switch k {
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
+		return true
+	}
+	return false
+}
+
 // isNil safely checks if any value passed as any is nil without panicking.
 // It handles both untyped nil and typed nil pointers.
 func isNil(x any) bool {
@@ -19,11 +28,7 @@ func isNil(x any) bool {
 		return true // Catches untyped nil
 	}
 	v := reflect.ValueOf(x)
-	switch v.Kind() {
-	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
-		return v.IsNil() // Safely catches typed nil
-	}
-	return false
+	return nillableKinds(v.Kind()) && v.IsNil()
 }
 
 type StringReader struct{}
@@ -75,14 +80,8 @@ func main() {
 	v := reflect.ValueOf(42)
 	// v.IsNil() // PANIC: reflect: call of reflect.Value.IsNil on int Value
 
-	// Safe: check Kind first using the nillable kind constants directly
-	nillable := v.Kind() == reflect.Chan ||
-		v.Kind() == reflect.Func ||
-		v.Kind() == reflect.Interface ||
-		v.Kind() == reflect.Map ||
-		v.Kind() == reflect.Ptr ||
-		v.Kind() == reflect.Slice
-	if nillable {
+	// Safe: check Kind first using the nillableKinds helper
+	if nillableKinds(v.Kind()) {
 		fmt.Printf("IsNil: %v\n", v.IsNil())
 	} else {
 		fmt.Println("Not a nillable kind — cannot call IsNil()")
