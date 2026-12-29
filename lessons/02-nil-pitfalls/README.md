@@ -37,7 +37,7 @@ fmt.Println(x == nil)              // FALSE — the interface has type *int
 fmt.Println(reflect.ValueOf(x).IsNil()) // TRUE — the underlying pointer is nil
 ```
 
-That's why you need **both** checks in the safe pattern:
+That's why you need **both** checks in the safe pattern. Here `isNil` (lowercase) is our **custom helper** — it's not the same as `reflect.Value.IsNil()` (uppercase), which is the reflection package method that panics on non-nillable kinds:
 
 ```go
 func isNil(x any) bool {
@@ -46,7 +46,7 @@ func isNil(x any) bool {
     }
     v := reflect.ValueOf(x)
     if nillableKinds(v.Kind()) {
-        return v.IsNil() // Catches typed nil
+        return v.IsNil() // Catches typed nil (only safe on nillable kinds)
     }
     return false
 }
