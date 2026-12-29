@@ -85,6 +85,12 @@ func isNil(x any) bool {
 }
 ```
 
+## Quintessence
+
+Two rules:
+
+1. **`reflect.TypeOf(x)` can return `nil`** (when `x` is untyped `nil`). Calling any method on that `nil` panics. → Fix: check `if t == nil` first.
+2. **`reflect.ValueOf(x)` never returns `nil`**. Safe to call any method — except `.IsNil()`, which panics on non-nillable kinds. → Fix: check `nillableKinds(v.Kind())` first.
 
 ## Example
 
