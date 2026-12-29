@@ -71,9 +71,9 @@ Because `reflect.ValueOf(x)` boxes `x` into an `any` first, these cases behave v
 
 | State | Example | `v := reflect.ValueOf(x)` | `v.IsValid()` | `v.IsNil()` |
 | --- | --- | --- | --- | --- |
-| **Untyped nil** | `var x any = nil` | Invalid zero `reflect.Value` | `false` | **Panics!** (invalid Value) |
-| **Typed nil** | `var p *int = nil; var x any = p` | Valid `reflect.Value` of kind `reflect.Pointer` | `true` | `true` |
-| **Typed non-nil value** | `var x any = 0` | Valid `reflect.Value` of kind `reflect.Int` | `true` | **Panics!** (`int` is not nillable) |
+| **Untyped nil** | `var x any = nil` | **Invalid** zero `reflect.Value` | `false` | **Panics!** (invalid Value) |
+| **Typed nil** | `var p *int = nil; var x any = p` | **Valid** `reflect.Value` of kind `reflect.Pointer` | `true` | `true` |
+| **Typed non-nil value** | `var x any = 0` | **Valid** `reflect.Value` of kind `reflect.Int` | `true` | **Panics!** (`int` is not nillable) |
 
 - `v.IsNil()` panics on an invalid `reflect.Value` because there is no type information to tell whether the value can even be nil.
 - A non-nillable type (such as `int`, `string`, or a struct) cannot hold a nil value at all; its interface is non-nil, but calling `v.IsNil()` still panics because `IsNil` is only valid for nillable kinds.
