@@ -20,7 +20,24 @@ Plus a safe `isNil` helper that combines all three checks into one panic-free fu
 
 Standard `if x == nil` checks do **not** catch typed nils, and reflection methods like `.IsNil()` panic on the wrong kinds. This lesson teaches you to check safely.
 
-## The safe pattern
+## `== nil` vs `.IsNil()` — the key distinction
+
+| Check | What it detects | Example |
+|-------|----------------|---------|
+| `x == nil` | **Untyped nil** — the interface itself is empty (no type, no data) | `var x any = nil` → `true` |
+| `reflect.ValueOf(x).IsNil()` | **Typed nil** — the interface has a concrete type, but the underlying value is nil | `var x any = (*int)(nil)` → `true` |
+
+These are **not interchangeable**:
+
+```go
+var p *int = nil
+var x any = p
+
+fmt.Println(x == nil)              // FALSE — the interface has type *int
+fmt.Println(reflect.ValueOf(x).IsNil()) // TRUE — the underlying pointer is nil
+```
+
+That's why you need **both** checks in the safe pattern:
 
 ```go
 func isNil(x any) bool {
@@ -28,13 +45,13 @@ func isNil(x any) bool {
         return true // Catches untyped nil
     }
     v := reflect.ValueOf(x)
-    switch v.Kind() {
-    case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Ptr, reflect.Slice:
-        return v.IsNil() // Safely catches typed nil
+    if nillableKinds(v.Kind()) {
+        return v.IsNil() // Catches typed nil
     }
     return false
 }
 ```
+
 
 ## Example
 
