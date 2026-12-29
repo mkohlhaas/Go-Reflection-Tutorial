@@ -32,6 +32,7 @@ make run-03-inspecting-types
 | 13 | [The Three Laws of Reflection](./lessons/13-laws) | The mental model that makes everything click |
 | 14 | [Performance & Best Practices](./lessons/14-best-practices) | When to use reflection, when to avoid it, `unsafe` |
 | 15 | [Real-World Examples](./lessons/15-real-world) | Tag-based marshaling, dynamic method calls, generic sort |
+| 16 | [Nil Types & Error Interfaces](./lessons/16-nil-and-errors) | Safe nil checks via reflection, typed nil in `error`, custom `Is`/`As`, `errors.Join`, `errors.AsType` |
 
 ## The Three Laws (preview)
 
@@ -51,7 +52,7 @@ make run-01-foundations
 make run-02-nil-pitfalls
 make run-15-real-world
 
-# Run all 15 lessons in order
+# Run all 16 lessons in order
 make run-all
 
 # Other Makefile targets

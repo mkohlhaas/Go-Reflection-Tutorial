@@ -45,3 +45,5 @@ func isNil(x any) bool {
     return false
 }
 ```
+
+For a deeper dive into typed nils in error interfaces (`errors.Is`/`As`/`Join`/`AsType`, custom `Is`/`As`), see [Lesson 16: Nil Types and Error Interfaces](../16-nil-and-errors).
