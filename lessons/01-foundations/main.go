@@ -77,7 +77,7 @@ func main() {
 	var nilIface any = nil
 	fmt.Printf("TypeOf(nil any) = %v\n", reflect.TypeOf(nilIface)) // <nil>
 	// reflect.ValueOf(nil any) returns the zero Value; IsValid() is false
-	fmt.Printf("ValueOf(nil any).IsValid() = %v\n", reflect.ValueOf(nilIface).IsValid())
+	fmt.Printf("ValueOf(nil any).IsValid() = %v\n", reflect.ValueOf(nilIface).IsValid()) // false
 
 	// ------------------------------------------------------------------
 	// 5. Getting the concrete value back

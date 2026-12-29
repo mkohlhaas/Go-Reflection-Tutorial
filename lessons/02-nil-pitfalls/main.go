@@ -3,7 +3,7 @@
 // Goal: Understand the three classic nil-related panics when using reflection,
 // and learn a safe pattern for checking nil values of any type.
 //
-// Run: go run ./lessons/15-nil-pitfalls
+// Run: go run ./lessons/02-nil-pitfalls
 
 package main
 
@@ -56,9 +56,9 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n=== Pitfall 2: Typed nil vs untyped nil ===")
 
-	var nilPtr *StringReader = nil          // typed nil pointer
-	var nilAny any = nilPtr                 // wrapped in any -> typed nil interface
-	fmt.Printf("nilAny == nil: %v\n", nilAny == nil)             // false!
+	var nilPtr *StringReader = nil                                     // typed nil pointer
+	var nilAny any = nilPtr                                            // wrapped in any -> typed nil interface
+	fmt.Printf("nilAny == nil: %v\n", nilAny == nil)                   // false!
 	fmt.Printf("reflect.TypeOf(nilAny): %v\n", reflect.TypeOf(nilAny)) // *main.StringReader
 
 	vNilAny := reflect.ValueOf(nilAny)
@@ -66,7 +66,7 @@ func main() {
 
 	// Contrast with untyped nil:
 	var untypedNil any = nil
-	fmt.Printf("\nuntypedNil == nil: %v\n", untypedNil == nil)     // true
+	fmt.Printf("\nuntypedNil == nil: %v\n", untypedNil == nil)                 // true
 	fmt.Printf("reflect.TypeOf(untypedNil): %v\n", reflect.TypeOf(untypedNil)) // nil
 
 	// ------------------------------------------------------------------
@@ -92,12 +92,12 @@ func main() {
 	fmt.Println("\n=== Safe isNil helper ===")
 
 	cases := []any{
-		nil,                                          // untyped nil
-		(*int)(nil),                                  // typed nil pointer
-		(*StringReader)(nil),                         // typed nil pointer to struct
-		int(42),                                      // non-nil value
-		"hello",                                      // non-nil string
-		[]int{1, 2, 3},                               // non-nil slice
+		nil,                  // untyped nil
+		(*int)(nil),          // typed nil pointer
+		(*StringReader)(nil), // typed nil pointer to struct
+		int(42),              // non-nil value
+		"hello",              // non-nil string
+		[]int{1, 2, 3},       // non-nil slice
 	}
 
 	for i, c := range cases {

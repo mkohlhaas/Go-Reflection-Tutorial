@@ -1,6 +1,6 @@
 # Lesson 15: Nil Interface Pitfalls
 
-**Run:** `make run-15-nil-pitfalls`
+**Run:** `make run-02-nil-pitfalls`
 
 ## What you'll learn
 
