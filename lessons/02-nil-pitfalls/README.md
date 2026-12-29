@@ -12,6 +12,13 @@ The three classic nil-related panics when using Go's `reflect` package:
 
 Plus a safe `isNil` helper that combines all three checks into one panic-free function.
 
+## Quintessence
+
+Two rules:
+
+1. **`reflect.TypeOf(x)` can return `nil`** (when `x` is untyped `nil`). Calling any method on that `nil` panics. → Fix: check `if t == nil` first.
+2. **`reflect.ValueOf(x)` never returns `nil`**. Safe to call any method — except `.IsNil()`, which panics on non-nillable kinds. → Fix: check `nillableKinds(v.Kind())` first.
+
 ## Why this matters
 
 `nil` handling is the #1 source of reflection panics in Go. The language distinguishes between **three different "nil" states**, and they all look the same but behave completely differently:
@@ -84,13 +91,6 @@ func isNil(x any) bool {
     return false
 }
 ```
-
-## Quintessence
-
-Two rules:
-
-1. **`reflect.TypeOf(x)` can return `nil`** (when `x` is untyped `nil`). Calling any method on that `nil` panics. → Fix: check `if t == nil` first.
-2. **`reflect.ValueOf(x)` never returns `nil`**. Safe to call any method — except `.IsNil()`, which panics on non-nillable kinds. → Fix: check `nillableKinds(v.Kind())` first.
 
 ## Example
 
