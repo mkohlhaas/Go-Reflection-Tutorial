@@ -8,8 +8,8 @@ Each lesson is a standalone Go package under `lessons/`. Run any lesson with:
 
 ```bash
 make run-01-foundations
-make run-02-inspecting-types
-make run-03-inspecting-values
+make run-02-nil-pitfalls
+make run-03-inspecting-types
 # ... etc
 ```
 
@@ -18,20 +18,20 @@ make run-03-inspecting-values
 | # | Lesson | What you'll learn |
 |---|--------|-------------------|
 | 1 | [Foundations](./lessons/01-foundations) | `reflect.TypeOf`, `reflect.ValueOf`, `Kind` vs `Type` |
-| 2 | [Inspecting Types](./lessons/02-inspecting-types) | The `reflect.Type` interface, composite kinds, method sets |
-| 3 | [Inspecting Values](./lessons/03-inspecting-values) | The `reflect.Value` interface, `Interface()`, zero values, nil checks |
-| 4 | [Structs Deep Dive](./lessons/04-structs) | Fields, tags, embedded fields, method lookup |
-| 5 | [Settability & Addressability](./lessons/05-settability) | The #1 reflection confusion: when can you modify a value? |
-| 6 | [Slices, Arrays & Maps](./lessons/06-slices-arrays-maps) | Creating, indexing, appending, map keys and deletion |
-| 7 | [Pointers](./lessons/07-pointers) | `reflect.New`, `Elem()`, nil pointers |
-| 8 | [Functions & Methods](./lessons/08-functions-methods) | Dynamic invocation, `Call`, variadic, `MakeFunc` |
-| 9 | [Interfaces](./lessons/09-interfaces) | Unwrapping interfaces, type assertions via reflection |
-| 10 | [Channels](./lessons/10-channels) | `MakeChan`, `Select`, send/receive reflection |
-| 11 | [Creating Types at Runtime](./lessons/11-creating-types) | `StructOf`, `SliceOf`, `MapOf`, `FuncOf`, `PtrTo` |
-| 12 | [The Three Laws of Reflection](./lessons/12-laws) | The mental model that makes everything click |
-| 13 | [Performance & Best Practices](./lessons/13-best-practices) | When to use reflection, when to avoid it, `unsafe` |
-| 14 | [Real-World Examples](./lessons/14-real-world) | Tag-based marshaling, dynamic method calls, generic sort |
-| 15 | [Nil Interface Pitfalls](./lessons/15-nil-pitfalls) | `.Kind()` on nil type, typed nil trap, `.IsNil()` panics, safe `isNil` helper |
+| 2 | [Nil Interface Pitfalls](./lessons/02-nil-pitfalls) | `.Kind()` on nil type, typed nil trap, `.IsNil()` panics, safe `isNil` helper |
+| 3 | [Inspecting Types](./lessons/03-inspecting-types) | The `reflect.Type` interface, composite kinds, method sets |
+| 4 | [Inspecting Values](./lessons/04-inspecting-values) | The `reflect.Value` interface, `Interface()`, zero values, nil checks |
+| 5 | [Structs Deep Dive](./lessons/05-structs) | Fields, tags, embedded fields, method lookup |
+| 6 | [Settability & Addressability](./lessons/06-settability) | The #1 reflection confusion: when can you modify a value? |
+| 7 | [Slices, Arrays & Maps](./lessons/07-slices-arrays-maps) | Creating, indexing, appending, map keys and deletion |
+| 8 | [Pointers](./lessons/08-pointers) | `reflect.New`, `Elem()`, nil pointers |
+| 9 | [Functions & Methods](./lessons/09-functions-methods) | Dynamic invocation, `Call`, variadic, `MakeFunc` |
+| 10 | [Interfaces](./lessons/10-interfaces) | Unwrapping interfaces, type assertions via reflection |
+| 11 | [Channels](./lessons/11-channels) | `MakeChan`, `Select`, send/receive reflection |
+| 12 | [Creating Types at Runtime](./lessons/12-creating-types) | `StructOf`, `SliceOf`, `MapOf`, `FuncOf`, `PtrTo` |
+| 13 | [The Three Laws of Reflection](./lessons/13-laws) | The mental model that makes everything click |
+| 14 | [Performance & Best Practices](./lessons/14-best-practices) | When to use reflection, when to avoid it, `unsafe` |
+| 15 | [Real-World Examples](./lessons/15-real-world) | Tag-based marshaling, dynamic method calls, generic sort |
 
 ## The Three Laws (preview)
 
@@ -41,17 +41,17 @@ If you remember nothing else, remember these three laws from the official Go blo
 2. To modify a reflection object, the value must be **settable**.
 3. To modify a struct field, the field must be **exported** AND its parent must be settable.
 
-Lesson 12 covers these in depth with visual examples.
+Lesson 13 covers these in depth with visual examples.
 
 ## Running the examples
 
 ```bash
 # Run a single lesson by folder name
 make run-01-foundations
-make run-05-settability
-make run-14-real-world
+make run-02-nil-pitfalls
+make run-15-real-world
 
-# Run all 14 lessons in order
+# Run all 15 lessons in order
 make run-all
 
 # Other Makefile targets

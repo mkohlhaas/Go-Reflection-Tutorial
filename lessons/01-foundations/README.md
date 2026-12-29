@@ -48,4 +48,4 @@ t := reflect.TypeOf(x)  // int
 v := reflect.ValueOf(x) // 42
 ```
 
-For deeper nil-interface pitfalls, see [Lesson 15: Nil Interface Pitfalls](../15-nil-pitfalls).
+For deeper nil-interface pitfalls, see [Lesson 2: Nil Interface Pitfalls](../02-nil-pitfalls).
