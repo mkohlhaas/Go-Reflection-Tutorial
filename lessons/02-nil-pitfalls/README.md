@@ -73,8 +73,10 @@ Because `reflect.ValueOf(x)` boxes `x` into an `any` first, the two cases behave
 | --- | --- | --- | --- |
 | **Untyped `nil`** (`x = nil`) | Invalid zero `reflect.Value` | `false` | **Panics!** |
 | **Typed `nil`** (`var p *int = nil; x = p`) | Valid `reflect.Value` of kind `reflect.Pointer` | `true` | `true` |
+| **Typed non-nillable value** (`var x any = 0`) | Valid `reflect.Value` of kind `reflect.Int` | `true` | **Panics!** (`int` is not nillable) |
 
 - `v.IsNil()` panics on an invalid `reflect.Value` because there is no type information to tell whether the value can even be nil.
+- A non-nillable type (such as `int`, `string`, or a struct) cannot hold a nil value at all; its interface is non-nil, but calling `v.IsNil()` still panics because `IsNil` is only valid for nillable kinds.
 - **Safe pattern:** always check `v.IsValid()` first, then only call `v.IsNil()` when `v.Kind()` is one of `Chan`, `Func`, `Interface`, `Map`, `Ptr`, or `Slice`.
 
 You need **both** checks in the safe pattern. Here `isNil` (lowercase) is our **custom helper** — it's not the same as `reflect.Value.IsNil()` (uppercase), which is the reflection package method that panics on non-nillable kinds:
