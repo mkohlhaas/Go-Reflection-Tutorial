@@ -14,9 +14,13 @@ Plus a safe `isNil` helper that combines all three checks into one panic-free fu
 
 ## Why this matters
 
-`nil` handling is the #1 source of reflection panics in Go. The language distinguishes between:
-- An untyped `nil` interface (no type, no data)
-- A typed `nil` pointer wrapped in an interface (has type metadata, but nil data)
+`nil` handling is the #1 source of reflection panics in Go. The language distinguishes between **three different "nil" states**, and they all look the same but behave completely differently:
+
+| State | Example | `x == nil` | `reflect.TypeOf(x)` | `reflect.ValueOf(x).IsNil()` |
+|-------|---------|-----------|---------------------|------------------------------|
+| **Untyped nil** | `var x any = nil` | `true` | `nil` (calling `.Kind()` panics) | panics (invalid Value) |
+| **Typed nil** | `var x any = (*int)(nil)` | `false` ← trap! | `*int` | `true` |
+| **Non-nil value** | `var x any = 42` | `false` | `int` | panics (Kind is Int) |
 
 Standard `if x == nil` checks do **not** catch typed nils, and reflection methods like `.IsNil()` panic on the wrong kinds. This lesson teaches you to check safely.
 
