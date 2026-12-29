@@ -1,0 +1,56 @@
+# Lesson 13: Performance & Best Practices
+
+**Run:** `make run-13-best-practices`
+
+## What you'll learn
+
+- Reflection is significantly slower than direct access (benchmark included: ~30x slower in the example)
+- Cache `reflect.Type` values for repeated comparisons — they're comparable and safe to reuse
+- Check `CanSet()` before `Set*`, `CanInterface()` before `Interface()`, `IsValid()` before using results
+- Use `reflect.ValueOf(&x).Elem()` to obtain settable values
+- Recover from panics when reflecting on untrusted input
+- Avoid `unsafe.Pointer` unless absolutely necessary
+- Prefer `go generate` / code generation over reflection for boilerplate
+- Prefer generics (Go 1.18+) over reflection when possible
+
+## What's included
+
+- A direct-vs-reflection benchmark showing the cost difference
+- A type registry that uses reflection once at registration time, then does fast `reflect.Type` map lookups
+- A `SafeField` helper that recovers from reflection panics
+
+## Key takeaway
+
+Use reflection sparingly — at registration/initialization time, not in hot paths. Cache type information, validate before mutating, and consider code generation or generics as alternatives.
+
+## Benchmark results (example)
+
+On this machine, 10 million iterations:
+
+| Approach | Time |
+|----------|------|
+| Direct field access | ~28 ms |
+| Reflection | ~900 ms |
+
+That's roughly **30x slower**. Your numbers will vary, but reflection is never free.
+
+## Decision checklist
+
+Before reaching for reflection, ask:
+
+1. Can I use generics instead? (Go 1.18+)
+2. Can I use `go generate` / code generation?
+3. Is this in a hot path? If yes, avoid reflection.
+4. Am I just comparing types? Cache `reflect.Type` once and reuse it.
+5. Do I need to modify values? Remember the settability rules from Lesson 5.
+
+## Example
+
+```go
+// Cache once, reuse many times
+var userType = reflect.TypeOf(User{})
+
+func IsUser(v any) bool {
+    return reflect.TypeOf(v) == userType
+}
+```

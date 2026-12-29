@@ -1,0 +1,33 @@
+# Lesson 10: Channels
+
+**Run:** `make run-10-channels`
+
+## What you'll learn
+
+- `reflect.ChanOf(dir, t)` — create a channel type (`RecvDir`, `SendDir`, `BothDir`)
+- `reflect.MakeChan(t, cap)` — create a channel value
+- `Send(value)`, `Recv()`, `TrySend()`, `TryRecv()` — send and receive
+- `reflect.Select(cases)` — wait on multiple channel operations (like a `select` statement)
+- `SelectCase{Dir, Chan, Send}` — build select cases
+- `Len()`, `Cap()` — channel buffer length and capacity
+- Missing key / closed channel handling via `ok` flags and `IsValid()`
+
+## Key takeaway
+
+`reflect.Select` is the reflection equivalent of Go's `select` statement. It returns the chosen case index, the received value, and whether a value was received — essential for building reflective multiplexers.
+
+## Gotchas
+
+- `Recv()` blocks if the channel is empty — use `TryRecv()` for non-blocking receives
+- `Send()` blocks if a buffered channel is full — use `TrySend()` for non-blocking sends
+- `reflect.Select` with a `SelectDefault` case behaves like Go's `default` — it's chosen immediately if no other case is ready
+- When `reflect.Select` chooses the default case, the received `Value` is invalid — check `recvOk` or `IsValid()` before calling `.Interface()`
+- Channel direction matters: you can't `Send` on a `RecvDir` channel or `Recv` on a `SendDir` channel
+
+## Example
+
+```go
+ch := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 2)
+ch.Send(reflect.ValueOf(10))
+v, ok := ch.Recv() // v = 10, ok = true
+```

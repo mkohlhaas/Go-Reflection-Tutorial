@@ -1,0 +1,145 @@
+// Lesson 8: Functions and Methods
+//
+// Goal: Call functions and methods dynamically via reflection.
+//
+// Key operations:
+//   - reflect.ValueOf(fn).Call([]reflect.Value) — invoke a function
+//   - CallSlice — for variadic functions
+//   - NumIn/NumOut, In(i)/Out(i) — inspect signatures
+//   - IsVariadic
+//   - reflect.MakeFunc — create a function at runtime
+//   - MethodByName / Method(i) — call struct methods
+//
+// Run: go run ./lessons/08-functions-methods
+
+package main
+
+import (
+	"fmt"
+	"reflect"
+)
+
+type Calculator struct{}
+
+func (c Calculator) Add(a, b int) int         { return a + b }
+func (c Calculator) Multiply(a, b int) int    { return a * b }
+func (c Calculator) Greet(name string) string { return "Hello, " + name }
+func Sum(nums ...int) int {
+	total := 0
+	for _, n := range nums {
+		total += n
+	}
+	return total
+}
+
+func main() {
+	// ------------------------------------------------------------------
+	// 1. Inspecting a function's signature
+	// ------------------------------------------------------------------
+	fmt.Println("--- Function signature inspection ---")
+	fnVal := reflect.ValueOf(Sum)
+	fnType := fnVal.Type()                               // reflect.Type
+	fmt.Printf("NumIn = %d\n", fnType.NumIn())           // 1 (variadic ...int counts as 1)
+	fmt.Printf("NumOut = %d\n", fnType.NumOut())         // 1
+	fmt.Printf("IsVariadic = %v\n", fnType.IsVariadic()) // true
+	fmt.Printf("In(0) = %v\n", fnType.In(0))             // []int
+	fmt.Printf("Out(0) = %v\n", fnType.Out(0))           // int
+
+	// ------------------------------------------------------------------
+	// 2. Calling a function with Call
+	// ------------------------------------------------------------------
+	fmt.Println("\n--- Calling a function ---")
+	add := func(a, b int) int { return a + b }
+	va := reflect.ValueOf(add)
+	args := []reflect.Value{reflect.ValueOf(3), reflect.ValueOf(4)}
+	results := va.Call(args)
+	fmt.Printf("add(3, 4) = %v\n", results[0].Interface()) // 7
+
+	// Calling with wrong arg count / type panics:
+	// va.Call([]reflect.Value{reflect.ValueOf(3)}) // PANIC (wrong number of args)
+
+	// ------------------------------------------------------------------
+	// 3. Calling a variadic function (CallSlice)
+	// ------------------------------------------------------------------
+	fmt.Println("\n--- Variadic call (CallSlice) ---")
+	vsum := reflect.ValueOf(Sum)
+	// Build a single slice argument for the variadic parameter
+	sliceArg := reflect.ValueOf([]int{1, 2, 3, 4, 5})
+	results2 := vsum.CallSlice([]reflect.Value{sliceArg})
+	fmt.Printf("Sum(1,2,3,4,5) = %v\n", results2[0].Interface()) // 15
+
+	// ------------------------------------------------------------------
+	// 4. Calling methods on a struct
+	// ------------------------------------------------------------------
+	fmt.Println("\n--- Calling methods ---")
+	calc := Calculator{}
+	vc := reflect.ValueOf(calc)
+
+	// MethodByName
+	mAdd := vc.MethodByName("Add")
+	resAdd := mAdd.Call([]reflect.Value{reflect.ValueOf(10), reflect.ValueOf(20)})
+	fmt.Printf("calc.Add(10, 20) = %v\n", resAdd[0].Interface()) // 30
+
+	mGreet := vc.MethodByName("Greet")
+	resGreet := mGreet.Call([]reflect.Value{reflect.ValueOf("Ada")})
+	fmt.Printf("calc.Greet(\"Ada\") = %v\n", resGreet[0].Interface())
+
+	// Method by name (methods are sorted by name, so don't rely on index)
+	mMul := vc.MethodByName("Multiply")
+	resMul := mMul.Call([]reflect.Value{reflect.ValueOf(6), reflect.ValueOf(7)})
+	fmt.Printf("calc.Multiply(6, 7) = %v\n", resMul[0].Interface()) // 42
+
+	// ------------------------------------------------------------------
+	// 5. reflect.MakeFunc — create a function at runtime
+	// ------------------------------------------------------------------
+	fmt.Println("\n--- reflect.MakeFunc ---")
+	// Create a func(int, int) int at runtime that adds its args
+	addType := reflect.TypeOf(func(a, b int) int { return 0 })
+	dynamicAdd := reflect.MakeFunc(addType, func(args []reflect.Value) []reflect.Value {
+		a := int(args[0].Int())
+		b := int(args[1].Int())
+		return []reflect.Value{reflect.ValueOf(a + b)}
+	})
+	fmt.Printf("dynamicAdd(100, 200) = %v\n", dynamicAdd.Call([]reflect.Value{reflect.ValueOf(100), reflect.ValueOf(200)})[0].Interface())
+
+	// MakeFunc with variadic
+	printAllType := reflect.TypeOf(func(args ...string) {})
+	printAll := reflect.MakeFunc(printAllType, func(args []reflect.Value) []reflect.Value {
+		// args[0] is the variadic []string slice
+		slice := args[0]
+		for i := 0; i < slice.Len(); i++ {
+			fmt.Print(slice.Index(i).String(), " ")
+		}
+		fmt.Println()
+		return nil
+	})
+	fmt.Print("dynamic print: ")
+	printAll.CallSlice([]reflect.Value{reflect.ValueOf([]string{"Go", "reflection", "is", "fun"})})
+
+	// ------------------------------------------------------------------
+	// 6. Calling a function via interface{} (generic invocation helper)
+	// ------------------------------------------------------------------
+	fmt.Println("\n--- Generic invoke helper ---")
+	result := Invoke(Calculator{}.Add, 21, 21)
+	fmt.Printf("Calculator{}.Add(21, 21) = %v\n", result)
+
+	fmt.Println("\nDone — see lessons/09-interfaces for interface unwrapping")
+}
+
+// Invoke calls a function by reflect.Value with the given arguments,
+// returning the first result (or nil if none). It panics on type mismatch.
+func Invoke(fn interface{}, args ...interface{}) interface{} {
+	vf := reflect.ValueOf(fn)
+	if vf.Kind() != reflect.Func {
+		panic("Invoke: not a function")
+	}
+	rv := make([]reflect.Value, len(args))
+	for i, a := range args {
+		rv[i] = reflect.ValueOf(a)
+	}
+	out := vf.Call(rv)
+	if len(out) == 0 {
+		return nil
+	}
+	return out[0].Interface()
+}
