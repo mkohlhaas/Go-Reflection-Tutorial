@@ -1,4 +1,4 @@
-// Lesson 3 extra: Value vs Pointer Receiver Method Sets
+// Lesson 4 extra: Value vs Pointer Receiver Method Sets
 //
 // Goal: See how a pointer-receiver method changes the method set of a type,
 // its pointer type, embedded structs, and interface satisfaction.
@@ -21,14 +21,8 @@ type Person struct {
 	Age  int
 }
 
-// Consistent pointer-receiver API: all methods belong only to *Person.
-func (p *Person) Greet() string  { return "Hi, I'm " + p.Name }
-func (p *Person) Birthday()      { p.Age++ } // pointer receiver: mutates the original
-func (p *Person) SetAge(age int) { p.Age = age }
-
-type Ager interface {
-	SetAge(int)
-}
+func (p *Person) Greet() string { return "Hi, I'm " + p.Name }
+func (p *Person) Birthday()     { p.Age++ } // pointer receiver: mutates the original
 
 type Employee struct {
 	Person
@@ -39,8 +33,8 @@ func (e Employee) Work() string { return e.Name + " is working" }
 
 func methodNames(t reflect.Type) []string {
 	names := make([]string, 0, t.NumMethod())
-	for i := 0; i < t.NumMethod(); i++ {
-		names = append(names, t.Method(i).Name)
+	for method := range t.Methods() {
+		names = append(names, method.Name)
 	}
 	return names
 }
@@ -57,22 +51,16 @@ func main() {
 
 	_, valueHasSetAge := valueType.MethodByName("SetAge")
 	_, ptrHasSetAge := ptrType.MethodByName("SetAge")
-	fmt.Printf("SetAge: Person=%v  *Person=%v (pointer receiver only)\n", valueHasSetAge, ptrHasSetAge)
-
-	agerType := reflect.TypeFor[Ager]()
-	fmt.Printf("Person implements Ager:  %v\n", valueType.Implements(agerType))
-	fmt.Printf("*Person implements Ager: %v\n", ptrType.Implements(agerType))
+	fmt.Printf("SetAge: Person=%v  *Person=%v (pointer receiver only)\n", valueHasSetAge, ptrHasSetAge) // false, true
 
 	fmt.Println("\n--- Promoted methods on embedded struct ---")
 	employeeType := reflect.TypeFor[Employee]()
 	employeePtrType := reflect.TypeFor[*Employee]()
-	fmt.Printf("Employee  methods: %v\n", methodNames(employeeType))
-	fmt.Printf("*Employee methods: %v\n", methodNames(employeePtrType))
+	fmt.Printf("Employee  methods: %v\n", methodNames(employeeType))    // Work
+	fmt.Printf("*Employee methods: %v\n", methodNames(employeePtrType)) // Birthday Greet Work
 
 	fmt.Println("\n--- Receiver mutation behavior ---")
 	p := Person{Name: "Ada", Age: 30}
 	p.Birthday()
-	fmt.Printf("after Birthday(): Age=%d (pointer receiver mutated original)\n", p.Age)
-	p.SetAge(32)
-	fmt.Printf("after SetAge(32): Age=%d (pointer receiver mutated original)\n", p.Age)
+	fmt.Printf("after Birthday(): Age=%d\n", p.Age) // 31
 }
