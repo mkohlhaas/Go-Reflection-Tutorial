@@ -39,24 +39,34 @@ v.Elem().Type()                                                   // *main.Perso
 reflect.TypeFor[*Person]().Implements(reflect.TypeFor[Greeter]()) // true
 ```
 
+Variable must have an interface type, e.g.
+
+```go
 // Explicit interface type
 var g Greeter = &Person{Name: "Ada"}
 
 // Type conversion (inferred)
 g := Greeter(&Person{Name: "Ada"})
 
-// Using any / interface{}
+// Using any (interface{})
 var g any = &Person{Name: "Ada"}
-var g interface{} = &Person{Name: "Ada"}
 
 // What doesn't work:
 g := &Person{Name: "Ada"}  // g is *Person (concrete), not an interface
 reflect.ValueOf(&g).Elem() // Kind == Ptr (points to *Person), NOT Interface
+```
 
-// The rule: reflect.ValueOf(&x).Elem() yields Kind == Interface iff x is an interface-typed variable.
-// The explicit var g Greeter is just one way to declare that.
+The rule: `reflect.ValueOf(&x).Elem()` yields `Kind == Interface` iff `x` is an interface-typed variable.
 
-## Gotchas — read carefully
+```go
+var s any = "hello"
+v := reflect.ValueOf(s)
+v.Kind() // reflect.String, NOT reflect.Interface
+```
+
+If you need the interface `Kind`, take the address of the interface variable and call `Elem()`: `reflect.ValueOf(&s).Elem()`.
+
+## Gotchas
 
 > **Note:** The typed vs untyped nil distinction is covered in depth in [Lesson 2](../02-nil-pitfalls/README.md). This section focuses on the interface-specific reflection behavior.
 
@@ -112,16 +122,6 @@ flowchart TB
     classDef result fill:#ffebee,stroke:#b71c1c,stroke-width:2px
     class TRC result
 ```
-
-### `reflect.ValueOf` unwraps
-
-```go
-var s any = "hello"
-v := reflect.ValueOf(s)
-v.Kind() // reflect.String, NOT reflect.Interface
-```
-
-If you need the interface `Kind`, take the address of the interface variable and call `Elem()`: `reflect.ValueOf(&s).Elem()`.
 
 ### Pointer-receiver methods
 
