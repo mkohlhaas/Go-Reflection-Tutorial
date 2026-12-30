@@ -145,6 +145,7 @@ func main() {
 	// (b) A typed nil pointer stored in an interface — NOT a nil interface!
 	var nilPtr *StringReader = nil
 	var typedNilReader Reader = nilPtr
+	// SA4023: comparison always false (interface has concrete type); this is the point!
 	fmt.Printf("typed nil Reader == nil: %v\n", typedNilReader == nil)                 // false!
 	fmt.Printf("reflect.TypeOf(typedNilReader): %v\n", reflect.TypeOf(typedNilReader)) // *main.StringReader
 
