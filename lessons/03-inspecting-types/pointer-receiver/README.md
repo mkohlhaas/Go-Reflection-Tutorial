@@ -26,7 +26,7 @@ Everything below follows from this rule.
 Go's style guidance is to avoid mixing value and pointer receivers on the same type: choose **all value receivers** or **all pointer receivers**. If any method needs to mutate the value, use pointer receivers for the whole type.
 
 - Lesson 3's main example uses an all-value-receiver `Person` (`Greet`, `Birthday`).
-- This extra example uses an all-pointer-receiver `Person` (`Greet`, `Birthday`, `SetAge`), so `Person` has no methods and `*Person` has all three.
+- This extra example uses an all-pointer-receiver `Person` (`Greet`, `Birthday`), so `Person` has no methods and `*Person` has both.
 
 ## What changes
 
@@ -47,7 +47,7 @@ A direct call such as `p.Birthday()` still compiles after switching to a pointer
 
 Reflection, interfaces, and method-set checks do **not** perform that implicit address-taking. They see method sets exactly as defined by the core rule, so the change appears in:
 
-- `NumMethod()` and `Method(i)` output
+- `NumMethod()` and `Type.Methods()` output
 - `MethodByName()` lookups
 - `Implements()` checks
 - promoted methods on embedded structs
@@ -57,10 +57,9 @@ Reflection, interfaces, and method-set checks do **not** perform that implicit a
 
 The runnable example in this directory demonstrates:
 
-- `Person` has no methods; `*Person` has `Greet`, `Birthday`, and `SetAge`
-- `Person` does not implement `Ager`; `*Person` does
-- `Employee` embeds `Person` by value and promotes only `Work`, while `*Employee` also promotes all three pointer-receiver methods
-- `Birthday()` and `SetAge()` mutate the original `p.Age`
+- `Person` has no methods; `*Person` has `Greet` and `Birthday`
+- `Employee` embeds `Person` by value and promotes only `Work`, while `*Employee` also promotes `Greet` and `Birthday`
+- `Birthday()` mutates the original `p.Age` (`30` → `31`)
 
 Run it with:
 
