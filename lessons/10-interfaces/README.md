@@ -8,7 +8,7 @@
 - `reflect.ValueOf` always unwraps one layer of interface — you cannot get `Kind == Interface` from `reflect.ValueOf(x)` directly
 - `reflect.TypeOf` returns the concrete type behind an interface
 - Nil interface edge cases:
-  - A truly nil `any` → `reflect.ValueOf` returns an invalid `Value`, and `TypeOf` is `nil`
+  - An **untyped nil** ("truly nil") `any` → `reflect.ValueOf` returns an invalid `Value`, and `TypeOf` is `nil`
   - A typed nil pointer in an interface → `ValueOf` is valid with `Kind == Ptr` and `IsNil() == true`; `TypeOf` returns the concrete pointer type
   - For an interface `Value` from `ValueOf(&typedNil).Elem()`: the interface itself is not nil (`IsNil() == false`), while `.Elem().IsNil()` is `true`
 - Type assertions via reflection: `v.Interface().(T)`
@@ -17,7 +17,7 @@
 
 ## Key takeaway
 
-Interfaces are the trickiest part of reflection. Remember: `reflect.ValueOf` unwraps one interface layer. A truly nil interface is the only one that yields an invalid `Value`; a typed nil (`var r Reader = (*StringReader)(nil)`) is a valid `Value` of pointer kind with `IsNil() == true`, and its interface slot is non-nil.
+Interfaces are the trickiest part of reflection. Remember: `reflect.ValueOf` unwraps one interface layer. An **untyped nil** ("truly nil") interface is the only one that yields an invalid `Value`; a typed nil (`var r Reader = (*StringReader)(nil)`) is a valid `Value` of pointer kind with `IsNil() == true`, and its interface slot is non-nil.
 
 ## When to use this
 
@@ -41,12 +41,12 @@ reflect.TypeFor[*Person]().Implements(reflect.TypeFor[Greeter]()) // true
 
 ## Gotchas — read carefully
 
-### The nil interface vs typed nil
+### The untyped nil ("truly nil") interface vs typed nil
 
 These are **not** the same:
 
 ```go
-var a any = nil                         // plain nil interface
+var a any = nil                         // untyped nil ("truly nil") interface
 var b Reader = (*StringReader)(nil)     // typed nil interface
 
 reflect.TypeOf(a)             // nil
