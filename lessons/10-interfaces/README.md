@@ -117,6 +117,23 @@ v := reflect.ValueOf(&s).Elem()  // Kind == Interface
 
 Now you have a `reflect.Value` representing the **interface value itself** — you can call `.Elem()` on it again to get the concrete value, check `.IsNil()`, etc.
 
+### `reflect.ValueOf(&s)` is a pointer to the interface variable
+
+```go
+var s any = "hello"
+vp := reflect.ValueOf(&s)
+// vp.Kind() == reflect.Ptr
+// vp.Type() == *any  (pointer to interface)
+```
+
+| Expression | Kind | What it points to |
+|------------|------|-------------------|
+| `reflect.ValueOf(&s)` | `Ptr` | The interface variable `s` itself |
+| `reflect.ValueOf(&s).Elem()` | `Interface` | The interface value (type slot + value slot) |
+| `reflect.ValueOf(&s).Elem().Elem()` | `String` | The concrete `"hello"` |
+
+So `reflect.ValueOf(&s)` is one level **above** the interface — it's a pointer to the variable. You need `.Elem()` to dereference that pointer and get the interface.
+
 ## Gotchas
 
 > **Note:** The typed vs untyped nil distinction is covered in depth in [Lesson 2](../02-nil-pitfalls/README.md). This section focuses on the interface-specific reflection behavior.
