@@ -3,7 +3,7 @@
 // Goal: Master the reflect.Type interface — Kind, Name, PkgPath, String,
 // Comparable, Implements, NumMethod, Method, and composite type introspection.
 //
-// Run: go run ./lessons/03-inspecting-types
+// Run: make run-03-inspecting-types
 
 package main
 

@@ -6,7 +6,7 @@
 // Key insight: reflect.ValueOf(&x).Elem() gives you a settable reference to x.
 // reflect.New(t) allocates a zero value of type t and returns a *t (as a reflect.Value).
 //
-// Run: go run ./lessons/08-pointers
+// Run: make run-08-pointers
 
 package main
 

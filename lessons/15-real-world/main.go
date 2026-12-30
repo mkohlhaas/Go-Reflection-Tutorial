@@ -9,7 +9,7 @@
 //
 // These combine everything from earlier lessons.
 //
-// Run: go run ./lessons/15-real-world
+// Run: make run-15-real-world
 
 package main
 

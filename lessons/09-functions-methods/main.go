@@ -10,7 +10,7 @@
 //   - reflect.MakeFunc — create a function at runtime
 //   - MethodByName / Method(i) — call struct methods
 //
-// Run: go run ./lessons/09-functions-methods
+// Run: make run-09-functions-methods
 
 package main
 

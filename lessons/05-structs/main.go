@@ -3,7 +3,7 @@
 // Goal: Inspect struct fields, read struct tags, handle embedded/anonymous
 // fields, and look up methods by name.
 //
-// Run: go run ./lessons/05-structs
+// Run: make run-05-structs
 
 package main
 

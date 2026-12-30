@@ -12,7 +12,7 @@
 //
 // This lesson walks through each law with "works / fails / why" examples.
 //
-// Run: go run ./lessons/13-laws
+// Run: make run-13-laws
 
 package main
 

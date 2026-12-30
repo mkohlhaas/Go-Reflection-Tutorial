@@ -11,7 +11,7 @@
 //   - Use `unsafe` only as a last resort.
 //   - Recover from panics when calling reflection on untrusted input.
 //
-// Run: go run ./lessons/14-best-practices
+// Run: make run-14-best-practices
 
 package main
 

@@ -12,7 +12,7 @@
 // The golden rule: to modify a value obtained via reflect.ValueOf(x), you must
 // pass a POINTER: reflect.ValueOf(&x).Elem().
 //
-// Run: go run ./lessons/06-settability
+// Run: make run-06-settability
 
 package main
 

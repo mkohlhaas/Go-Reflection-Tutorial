@@ -10,7 +10,7 @@
 //   - reflect.StructOf with reflect.StructField — build structs (incl. tags,
 //     anonymous fields, exported/unexported)
 //
-// Run: go run ./lessons/12-creating-types
+// Run: make run-12-creating-types
 
 package main
 

@@ -8,7 +8,7 @@
 // select statement), returning the chosen case index, received Value, and whether
 // it received.
 //
-// Run: go run ./lessons/11-channels
+// Run: make run-11-channels
 
 package main
 

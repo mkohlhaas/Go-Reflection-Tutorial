@@ -3,7 +3,7 @@
 // Goal: Master reflect.Value — Kind, Type, Interface, IsValid, IsNil,
 // CanInterface, and zero values.
 //
-// Run: go run ./lessons/04-inspecting-values
+// Run: make run-04-inspecting-values
 
 package main
 

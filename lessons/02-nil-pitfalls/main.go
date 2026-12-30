@@ -3,7 +3,7 @@
 // Goal: Understand the three classic nil-related panics when using reflection,
 // and learn a safe pattern for checking nil values of any type.
 //
-// Run: go run ./lessons/02-nil-pitfalls
+// Run: make run-02-nil-pitfalls
 
 package main
 

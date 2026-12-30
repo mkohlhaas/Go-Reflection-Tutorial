@@ -3,7 +3,7 @@
 // Goal: Understand the two entry points into Go's reflect package,
 // reflect.TypeOf and reflect.ValueOf, and the difference between Kind and Type.
 //
-// Run: go run ./lessons/01-foundations
+// Run: make run-01-foundations
 
 package main
 

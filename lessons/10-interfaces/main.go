@@ -9,7 +9,7 @@
 // and call Elem() on the pointer: reflect.ValueOf(&x).Elem() (Kind Interface);
 // a second .Elem() unwraps it to the concrete value.
 //
-// Run: go run ./lessons/10-interfaces
+// Run: make run-10-interfaces
 
 package main
 

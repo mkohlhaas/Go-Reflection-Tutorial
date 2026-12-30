@@ -7,7 +7,7 @@
 //   - Arrays: Len, Index, SetIndex (fixed size)
 //   - Maps: MakeMap, MapKeys, MapIndex, SetMapIndex (zero Value deletes key)
 //
-// Run: go run ./lessons/07-slices-arrays-maps
+// Run: make run-07-slices-arrays-maps
 
 package main
 
