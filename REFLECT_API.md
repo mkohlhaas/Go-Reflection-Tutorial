@@ -14,6 +14,7 @@ See [REFLECT_API_BY_LESSON.md](./REFLECT_API_BY_LESSON.md) for the same API refe
 | `Type.String()` | 03 | String representation of the type |
 | `Type.NumMethod()` | 03, 05 | Count of exported methods in the type's method set |
 | `Type.Method(i)` | 03, 05 | Returns the i-th method as `reflect.Method` |
+| `Type.Methods()` | 03 | Returns an iterator over each method in the type's method set |
 | `Type.MethodByName(name)` | 03, 05 | Looks up a method by name |
 | `Type.Comparable()` | 03 | Whether values of this type are comparable with `==` |
 | `Type.Implements(u)` | 03, 10 | Whether this type implements interface `u` |
@@ -71,6 +72,12 @@ See [REFLECT_API_BY_LESSON.md](./REFLECT_API_BY_LESSON.md) for the same API refe
 | `Value.Len()` | 07, 09, 11, 15 | Length of slice/array/channel/string |
 | `Value.Cap()` | 07, 11 | Capacity of slice/channel |
 | `Value.Close()` | 11 | Closes a channel Value |
+
+## Type assertion — package-level `reflect` function
+
+| Function | Lesson | What it does |
+|----------|--------|--------------|
+| `reflect.TypeAssert[T](v)` | 04 | Type-asserts a `reflect.Value` to `T`, returning `(T, bool)` (equivalent to `v.Interface().(T)`) |
 
 ## Value modification — `reflect.Value` setters
 
@@ -162,4 +169,4 @@ See [REFLECT_API_BY_LESSON.md](./REFLECT_API_BY_LESSON.md) for the same API refe
 
 ---
 
-**Total:** 79 distinct `reflect` functions and methods used across the 15 lessons.
+**Total:** 81 distinct `reflect` functions and methods used across the 15 lessons.

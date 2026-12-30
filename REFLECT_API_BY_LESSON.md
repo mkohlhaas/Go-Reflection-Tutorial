@@ -8,8 +8,8 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 |--------|-------|-----:|
 | [01](#lesson-01--foundations) | Foundations | 6 |
 | [02](#lesson-02--nil-interface-pitfalls) | Nil Interface Pitfalls | 7 |
-| [03](#lesson-03--inspecting-types) | Inspecting Types | 14 |
-| [04](#lesson-04--inspecting-values) | Inspecting Values | 12 |
+| [03](#lesson-03--inspecting-types) | Inspecting Types | 15 |
+| [04](#lesson-04--inspecting-values) | Inspecting Values | 13 |
 | [05](#lesson-05--structs-deep-dive) | Structs Deep Dive | 24 |
 | [06](#lesson-06--settability--addressability) | Settability & Addressability | 21 |
 | [07](#lesson-07--slices-arrays-and-maps) | Slices, Arrays, and Maps | 22 |
@@ -51,7 +51,7 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 
 ## Lesson 03 — Inspecting Types
 
-**14 APIs**
+**15 APIs**
 
 | API | Category | What it does |
 |-----|----------|--------------|
@@ -61,6 +61,7 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 | `Type.String()` | Type inspection | String representation of the type |
 | `Type.NumMethod()` | Type inspection | Count of exported methods in the type's method set |
 | `Type.Method(i)` | Type inspection | Returns the i-th method as `reflect.Method` |
+| `Type.Methods()` | Type inspection | Returns an iterator over each method in the type's method set |
 | `Type.MethodByName(name)` | Type inspection | Looks up a method by name |
 | `Type.Comparable()` | Type inspection | Whether values of this type are comparable with `==` |
 | `Type.Implements(u)` | Type inspection | Whether this type implements interface `u` |
@@ -72,7 +73,7 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 
 ## Lesson 04 — Inspecting Values
 
-**12 APIs**
+**13 APIs**
 
 | API | Category | What it does |
 |-----|----------|--------------|
@@ -86,6 +87,7 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 | `Value.CanInterface()` | Value inspection | Whether `Interface()` is safe (unexported = false) |
 | `Value.Int()` | Value inspection | Gets an int64 from an int kind |
 | `Value.FieldByName(name)` | Value inspection | Returns a named field Value |
+| `reflect.TypeAssert[T](v)` | Type assertion | Type-asserts a `reflect.Value` to `T`, returning `(T, bool)` (equivalent to `v.Interface().(T)`) |
 | `reflect.ValueOf(x any)` | Value creation / allocation | Extracts `reflect.Value` from an `any` |
 | `reflect.Zero(t)` | Value creation / allocation | Returns the zero value of type `t` |
 

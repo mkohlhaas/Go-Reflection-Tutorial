@@ -20,7 +20,7 @@ make run-03-inspecting-types
 | 1 | [Foundations](./lessons/01-foundations) | `reflect.TypeOf`, `reflect.ValueOf`, `Kind` vs `Type` |
 | 2 | [Nil Interface Pitfalls](./lessons/02-nil-pitfalls) | `.Kind()` on nil type, typed nil trap, `.IsNil()` panics, safe `isNil` helper |
 | 3 | [Inspecting Types](./lessons/03-inspecting-types) | The `reflect.Type` interface, composite kinds, method sets |
-| 4 | [Inspecting Values](./lessons/04-inspecting-values) | The `reflect.Value` interface, `Interface()`, zero values, nil checks |
+| 4 | [Inspecting Values](./lessons/04-inspecting-values) | The `reflect.Value` interface, `Interface()`, `TypeAssert`, zero values, nil checks |
 | 5 | [Structs Deep Dive](./lessons/05-structs) | Fields, tags, embedded fields, method lookup |
 | 6 | [Settability & Addressability](./lessons/06-settability) | The #1 reflection confusion: when can you modify a value? |
 | 7 | [Slices, Arrays & Maps](./lessons/07-slices-arrays-maps) | Creating, indexing, appending, map keys and deletion |
