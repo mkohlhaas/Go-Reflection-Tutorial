@@ -107,16 +107,40 @@ func main() {
 	fmt.Println("\n--- Nil interface edge cases ---")
 
 	// (a) A truly nil interface (untyped nil)
-	var nilIface any = nil
+	var nilIface any = nil // interface: type slot = nil, value slot = nil
 	fmt.Printf("nil interface: TypeOf=%v\n", reflect.TypeOf(nilIface)) // <nil>
-	vNil := reflect.ValueOf(nilIface)
-	fmt.Printf("nil interface: IsValid=%v\n", vNil.IsValid())          // false
-	vNilBox := reflect.ValueOf(&nilIface).Elem()                       // Kind Interface
-	fmt.Printf("&nilIface.Elem(): Kind=%v  IsNil=%v  Elem.IsValid=%v\n", vNilBox.Kind(), vNilBox.IsNil(), vNilBox.Elem().IsValid())
+	vNil := reflect.ValueOf(nilIface)                                   // returns invalid reflect.Value
+	fmt.Printf("nil interface: IsValid=%v\n", vNil.IsValid())           // false
+	vNilBox := reflect.ValueOf(&nilIface).Elem()                        // Kind Interface
+	fmt.Printf("&nilIface.Elem(): Kind=%v  IsNil=%v  Elem.IsValid=%v\n",
+		vNilBox.Kind(), vNilBox.IsNil(), vNilBox.Elem().IsValid()) // Kind=interface, IsNil=true, IsValid=false
 
-	// Why the difference?
-	// reflect.ValueOf(nilIface) unwraps the interface → finds nothing → invalid Value
-	// reflect.ValueOf(&nilIface).Elem() gets the interface variable itself (valid, Kind=Interface, IsNil=true)
+	// How the nil interface unwraps:
+	//
+	// reflect.ValueOf(nilIface):
+	// Step | Expression                  | What happens
+	// -----|-----------------------------|------------------------------------------------------------
+	// 1    | var nilIface any = nil      | Interface variable exists, but both slots are nil
+	// 2    | reflect.ValueOf(nilIface)   | Go passes nilIface as any parameter → unwraps the interface →
+	//      |                             | finds nothing (no type, no value) → returns invalid reflect.Value
+	// 3    | vNil.IsValid()              | false — there's no concrete value to reflect on
+	//
+	// reflect.ValueOf(&nilIface).Elem():
+	// Step | Expression                  | What happens
+	// -----|-----------------------------|------------------------------------------------------------
+	// 1    | &nilIface                   | Pointer to the interface variable (*any) — the variable exists
+	// 2    | reflect.ValueOf(&nilIface)  | Valid reflect.Value, Kind == Ptr, points to the interface variable
+	// 3    | .Elem()                     | Dereferences the pointer → gets the interface value itself → Kind == Interface
+	// 4    | vNilBox.IsNil()             | true — the interface value is nil (both slots empty)
+	// 5    | vNilBox.Elem()              | Tries to unwrap the interface to concrete value → but interface is
+	//      |                             | nil → returns invalid reflect.Value
+	// 6    | vNilBox.Elem().IsValid()    | false
+	//
+	// Key difference:
+	// Expression                          | Result                        | Why
+	// ------------------------------------|-------------------------------|-----------------------------------------
+	// reflect.ValueOf(nilIface)           | Invalid Value                 | Unwraps interface → finds nothing
+	// reflect.ValueOf(&nilIface).Elem()   | Valid Value, Kind=Interface   | Gets the interface variable itself (which exists, just nil)
 
 	// (b) A typed nil pointer stored in an interface — NOT a nil interface!
 	var nilPtr *StringReader = nil
