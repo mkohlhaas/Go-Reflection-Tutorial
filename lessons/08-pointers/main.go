@@ -27,7 +27,7 @@ func main() {
 	fmt.Println("--- reflect.New ---")
 
 	// Allocate an *int (pointer to zero int)
-	pi := reflect.New(reflect.TypeOf(int(0)))
+	pi := reflect.New(reflect.TypeFor[int]())
 	fmt.Printf("pi.Type() = %v\n", pi.Type())               // *int
 	fmt.Printf("pi.Kind()   = %v\n", pi.Kind())             // Ptr
 	fmt.Printf("pi.IsNil()  = %v\n", pi.IsNil())            // false
@@ -38,7 +38,7 @@ func main() {
 	fmt.Printf("After SetInt: pi.Elem() = %v\n", pi.Elem().Interface())
 
 	// Allocate a *Config
-	pc := reflect.New(reflect.TypeOf(Config{}))
+	pc := reflect.New(reflect.TypeFor[Config]())
 	pc.Elem().FieldByName("Host").SetString("example.com")
 	pc.Elem().FieldByName("Port").SetInt(443)
 	fmt.Printf("Allocated Config: %+v\n", pc.Elem().Interface())
@@ -103,8 +103,8 @@ func main() {
 	// 6. Pointer to pointer
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Pointer to pointer ---")
-	pp := reflect.New(reflect.PointerTo(reflect.TypeOf(int(0)))) // **int
-	pp.Elem().Set(reflect.New(reflect.TypeOf(int(0))))           // set *int inside to a new *int
+	pp := reflect.New(reflect.PointerTo(reflect.TypeFor[int]())) // **int
+	pp.Elem().Set(reflect.New(reflect.TypeFor[int]()))           // set *int inside to a new *int
 	pp.Elem().Elem().SetInt(99)                                  // **int -> *int -> int = 99
 	fmt.Printf("pp.Elem().Elem().Interface() = %v\n", pp.Elem().Elem().Interface())
 

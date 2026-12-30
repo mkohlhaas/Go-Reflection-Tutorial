@@ -29,8 +29,8 @@ func TestElemOnNonPointerPanics(t *testing.T) {
 }
 
 func TestNewElemAndAddr(t *testing.T) {
-	ptr := reflect.New(reflect.TypeOf(0))
-	if ptr.Type() != reflect.TypeOf((*int)(nil)) {
+	ptr := reflect.New(reflect.TypeFor[int]())
+	if ptr.Type() != reflect.TypeFor[*int]() {
 		t.Fatalf("New(int) type = %v, want *int", ptr.Type())
 	}
 	if ptr.Elem().CanSet() == false {

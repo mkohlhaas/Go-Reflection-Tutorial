@@ -57,7 +57,7 @@ Before reaching for reflection, ask:
 
 ```go
 // Cache once, reuse many times
-var userType = reflect.TypeOf(User{})
+var userType = reflect.TypeFor[User]()
 
 func IsUser(v any) bool {
     return reflect.TypeOf(v) == userType

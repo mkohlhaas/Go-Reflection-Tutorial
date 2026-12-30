@@ -45,7 +45,7 @@ func main() {
 	}
 
 	vp := reflect.ValueOf(p)
-	tp := reflect.TypeOf(p)
+	tp := reflect.TypeFor[Person]()
 
 	fmt.Printf("NumField = %d\n", tp.NumField())
 	for i := 0; i < tp.NumField(); i++ {
@@ -104,7 +104,7 @@ func main() {
 
 	w := Wrapper{Base: Base{ID: 7, Tags: []string{"a", "b"}}, Label: "hello"}
 	vw := reflect.ValueOf(w)
-	tw := reflect.TypeOf(w)
+	tw := reflect.TypeFor[Wrapper]()
 
 	fmt.Printf("NumField = %d\n", tw.NumField())
 	for i := 0; i < tw.NumField(); i++ {

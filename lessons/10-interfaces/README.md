@@ -58,8 +58,8 @@ type StringReader struct{ data string }
 func (r *StringReader) Read(p []byte) (int, error) { ... }
 
 var sr StringReader{}
-reflect.TypeOf(sr).Implements(reflect.TypeOf((*Reader)(nil)).Elem()) // false — method is on *StringReader
-reflect.TypeOf(&sr).Implements(...)                                    // true
+reflect.TypeFor[StringReader]().Implements(reflect.TypeFor[Reader]()) // false — method is on *StringReader
+reflect.TypeFor[*StringReader]().Implements(reflect.TypeFor[Reader]()) // true
 ```
 
 ## Example

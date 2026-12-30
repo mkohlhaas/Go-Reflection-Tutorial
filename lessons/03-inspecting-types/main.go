@@ -12,14 +12,14 @@ import (
 	"reflect"
 )
 
-// A custom type with methods to demonstrate method-set inspection.
+// Person is a custom type with methods to demonstrate method-set inspection.
 type Person struct {
 	Name string
 	Age  int
 }
 
 func (p Person) Greet() string { return "Hi, I'm " + p.Name }
-func (p Person) Birthday()     { p.Age++ }
+func (p Person) Birthday()     { p.Age++ } // on purpose
 
 type Employee struct {
 	Person
@@ -52,10 +52,10 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Named vs unnamed ---")
 	type myInt int
-	fmt.Printf("int:        Name=%q PkgPath=%q\n", reflect.TypeOf(int(0)).Name(), reflect.TypeOf(int(0)).PkgPath())
-	fmt.Printf("myInt:      Name=%q PkgPath=%q\n", reflect.TypeOf(myInt(7)).Name(), reflect.TypeOf(myInt(7)).PkgPath())
-	fmt.Printf("[]int:      Name=%q PkgPath=%q\n", reflect.TypeOf([]int{}).Name(), reflect.TypeOf([]int{}).PkgPath())
-	fmt.Printf("struct{}{}: Name=%q PkgPath=%q\n", reflect.TypeOf(struct{}{}).Name(), reflect.TypeOf(struct{}{}).PkgPath())
+	fmt.Printf("int:        Name=%q PkgPath=%q\n", reflect.TypeFor[int]().Name(), reflect.TypeFor[int]().PkgPath())
+	fmt.Printf("myInt:      Name=%q PkgPath=%q\n", reflect.TypeFor[myInt]().Name(), reflect.TypeFor[myInt]().PkgPath())
+	fmt.Printf("[]int:      Name=%q PkgPath=%q\n", reflect.TypeFor[[]int]().Name(), reflect.TypeFor[[]int]().PkgPath())
+	fmt.Printf("struct{}{}: Name=%q PkgPath=%q\n", reflect.TypeFor[struct{}]().Name(), reflect.TypeFor[struct{}]().PkgPath())
 
 	// ------------------------------------------------------------------
 	// 3. Composite kinds
@@ -80,8 +80,7 @@ func main() {
 	// 4. Method sets (NumMethod, Method, MethodByName)
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Method sets ---")
-	p := Person{Name: "Ada", Age: 30}
-	tp := reflect.TypeOf(p)
+	tp := reflect.TypeFor[Person]()
 	fmt.Printf("Person has %d methods:\n", tp.NumMethod())
 	for i := 0; i < tp.NumMethod(); i++ {
 		m := tp.Method(i)
@@ -98,8 +97,7 @@ func main() {
 
 	// Embedded/promoted methods
 	fmt.Println("\n--- Promoted methods (embedded struct) ---")
-	e := Employee{Person: Person{Name: "Bob"}, ID: "E1"}
-	te := reflect.TypeOf(e)
+	te := reflect.TypeFor[Employee]()
 	fmt.Printf("Employee has %d methods:\n", te.NumMethod())
 	for i := 0; i < te.NumMethod(); i++ {
 		m := te.Method(i)
@@ -110,23 +108,23 @@ func main() {
 	// 5. Comparable and Implements
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Comparable / Implements ---")
-	fmt.Printf("int Comparable: %v\n", reflect.TypeOf(int(0)).Comparable())
-	fmt.Printf("[]int Comparable: %v\n", reflect.TypeOf([]int{}).Comparable()) // slices are NOT comparable
-	fmt.Printf("struct{} Comparable: %v\n", reflect.TypeOf(struct{}{}).Comparable())
+	fmt.Printf("int Comparable: %v\n", reflect.TypeFor[int]().Comparable())
+	fmt.Printf("[]int Comparable: %v\n", reflect.TypeFor[[]int]().Comparable()) // slices are NOT comparable
+	fmt.Printf("struct{} Comparable: %v\n", reflect.TypeFor[struct{}]().Comparable())
 
-	// Check if a type implements an interface (using reflect.TypeOf on the interface type)
+	// Check if a type implements an interface (using reflect.TypeFor on the interface type)
 	type Reader interface{ Read([]byte) (int, error) }
-	rt := reflect.TypeOf((*Reader)(nil)).Elem() // the Reader interface type
+	rt := reflect.TypeFor[Reader]() // the Reader interface type
 	fmt.Printf("\n*Reader interface type: %v\n", rt)
-	fmt.Printf("StringReader implements Reader:  %v\n", reflect.TypeOf(StringReader{}).Implements(rt))  // false (pointer receiver)
-	fmt.Printf("*StringReader implements Reader: %v\n", reflect.TypeOf(&StringReader{}).Implements(rt)) // true
+	fmt.Printf("StringReader implements Reader:  %v\n", reflect.TypeFor[StringReader]().Implements(rt))  // false (pointer receiver)
+	fmt.Printf("*StringReader implements Reader: %v\n", reflect.TypeFor[*StringReader]().Implements(rt)) // true
 
 	// ------------------------------------------------------------------
 	// 6. Type identity and assignability
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Type identity ---")
-	a := reflect.TypeOf(int(0))
-	b := reflect.TypeOf(myInt(0))
+	a := reflect.TypeFor[int]()
+	b := reflect.TypeFor[myInt]()
 	fmt.Printf("int == myInt: %v (AssignableTo: %v)\n", a == b, b.AssignableTo(a))
 
 	fmt.Println("\nDone — see lessons/04-inspecting-values for reflect.Value")

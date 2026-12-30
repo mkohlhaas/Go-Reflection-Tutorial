@@ -28,7 +28,7 @@
 ## Example
 
 ```go
-ch := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 2)
+ch := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeFor[int]()), 2)
 ch.Send(reflect.ValueOf(10))
 v, ok := ch.Recv() // v = 10, ok = true
 ```

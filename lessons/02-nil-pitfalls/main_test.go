@@ -45,7 +45,7 @@ func TestNilReflectionSemantics(t *testing.T) {
 	if typedNil == nil {
 		t.Fatal("typed nil interface compared equal to nil")
 	}
-	ptrType := reflect.TypeOf((*int)(nil))
+	ptrType := reflect.TypeFor[*int]()
 	if got := reflect.TypeOf(typedNil); got != ptrType {
 		t.Fatalf("reflect.TypeOf(typedNil) = %v, want %v", got, ptrType)
 	}

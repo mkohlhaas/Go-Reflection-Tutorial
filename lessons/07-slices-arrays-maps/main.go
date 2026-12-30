@@ -23,7 +23,7 @@ func main() {
 	fmt.Println("--- Slices ---")
 
 	// Create a slice at runtime: []int
-	slType := reflect.SliceOf(reflect.TypeOf(int(0)))
+	slType := reflect.SliceOf(reflect.TypeFor[int]())
 	sl := reflect.MakeSlice(slType, 3, 5) // len=3, cap=5
 	fmt.Printf("MakeSlice: len=%d cap=%d\n", sl.Len(), sl.Cap())
 
@@ -54,7 +54,7 @@ func main() {
 	// 2. Arrays
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Arrays ---")
-	arrType := reflect.ArrayOf(3, reflect.TypeOf(int(0)))
+	arrType := reflect.ArrayOf(3, reflect.TypeFor[int]())
 	// reflect.New(arrType) gives * [3]int; .Elem() gives the array (settable)
 	arr := reflect.New(arrType).Elem()
 	arr.Index(0).SetInt(1)
@@ -70,7 +70,7 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Maps ---")
 
-	mpType := reflect.MapOf(reflect.TypeOf(""), reflect.TypeOf(0))
+	mpType := reflect.MapOf(reflect.TypeFor[string](), reflect.TypeFor[int]())
 	mp := reflect.MakeMap(mpType)
 
 	// Set entries: SetMapIndex(key, value)

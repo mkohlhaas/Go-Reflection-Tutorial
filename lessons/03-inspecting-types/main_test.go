@@ -6,7 +6,7 @@ import (
 )
 
 func TestTypeBasics(t *testing.T) {
-	intType := reflect.TypeOf(42)
+	intType := reflect.TypeFor[int]()
 	if intType.Kind() != reflect.Int {
 		t.Fatalf("Kind = %v, want int", intType.Kind())
 	}
@@ -17,7 +17,7 @@ func TestTypeBasics(t *testing.T) {
 		t.Fatalf("PkgPath = %q, want empty (predeclared type)", intType.PkgPath())
 	}
 
-	sliceType := reflect.TypeOf([]int{})
+	sliceType := reflect.TypeFor[[]int]()
 	if sliceType.Kind() != reflect.Slice || sliceType.Name() != "" {
 		t.Fatalf("[]int Type = %v (kind %v, name %q), want unnamed slice",
 			sliceType, sliceType.Kind(), sliceType.Name())
@@ -25,7 +25,7 @@ func TestTypeBasics(t *testing.T) {
 }
 
 func TestMethodSetsAndImplements(t *testing.T) {
-	personType := reflect.TypeOf(Person{})
+	personType := reflect.TypeFor[Person]()
 	if _, ok := personType.MethodByName("Greet"); !ok {
 		t.Fatal("Person.MethodByName(\"Greet\") not found")
 	}
@@ -36,12 +36,12 @@ func TestMethodSetsAndImplements(t *testing.T) {
 	type reader interface {
 		Read([]byte) (int, error)
 	}
-	readerType := reflect.TypeOf((*reader)(nil)).Elem()
+	readerType := reflect.TypeFor[reader]()
 
-	if reflect.TypeOf(StringReader{}).Implements(readerType) {
+	if reflect.TypeFor[StringReader]().Implements(readerType) {
 		t.Fatal("StringReader implements reader, want false (pointer receiver)")
 	}
-	if !reflect.TypeOf(&StringReader{}).Implements(readerType) {
+	if !reflect.TypeFor[*StringReader]().Implements(readerType) {
 		t.Fatal("*StringReader does not implement reader, want true")
 	}
 }

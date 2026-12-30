@@ -26,6 +26,6 @@
 ## Example
 
 ```go
-pi := reflect.New(reflect.TypeOf(int(0))) // *int
+pi := reflect.New(reflect.TypeFor[int]()) // *int
 pi.Elem().SetInt(42)                       // set through the pointer
 ```

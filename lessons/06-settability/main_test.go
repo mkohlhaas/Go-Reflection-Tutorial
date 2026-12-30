@@ -54,7 +54,7 @@ func TestSettabilityOfValuesAndContainers(t *testing.T) {
 		t.Fatalf("sl[0] = %d after SetInt, want 99", sl[0])
 	}
 
-	made := reflect.MakeSlice(reflect.TypeOf([]int(nil)), 2, 2)
+	made := reflect.MakeSlice(reflect.TypeFor[[]int](), 2, 2)
 	if made.CanSet() {
 		t.Fatal("MakeSlice result CanSet() = true, want false")
 	}
@@ -66,7 +66,7 @@ func TestSettabilityOfValuesAndContainers(t *testing.T) {
 		t.Fatalf("made[0] = %d, want 7", made.Index(0).Int())
 	}
 
-	mm := reflect.MakeMap(reflect.TypeOf(map[string]int(nil)))
+	mm := reflect.MakeMap(reflect.TypeFor[map[string]int]())
 	if mm.CanSet() {
 		t.Fatal("MakeMap result CanSet() = true, want false")
 	}

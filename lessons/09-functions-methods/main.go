@@ -103,7 +103,7 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- reflect.MakeFunc ---")
 	// Create a func(int, int) int at runtime that adds its args
-	addType := reflect.TypeOf(func(a, b int) int { return 0 })
+	addType := reflect.TypeFor[func(a, b int) int]()
 	dynamicAdd := reflect.MakeFunc(addType, func(args []reflect.Value) []reflect.Value {
 		a := int(args[0].Int())
 		b := int(args[1].Int())
@@ -112,7 +112,7 @@ func main() {
 	fmt.Printf("dynamicAdd(100, 200) = %v\n", dynamicAdd.Call([]reflect.Value{reflect.ValueOf(100), reflect.ValueOf(200)})[0].Interface())
 
 	// MakeFunc with variadic
-	printAllType := reflect.TypeOf(func(args ...string) {})
+	printAllType := reflect.TypeFor[func(args ...string)]()
 	printAll := reflect.MakeFunc(printAllType, func(args []reflect.Value) []reflect.Value {
 		// args[0] is the variadic []string slice
 		slice := args[0]

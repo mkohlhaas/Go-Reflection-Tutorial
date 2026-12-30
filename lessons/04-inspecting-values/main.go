@@ -103,10 +103,10 @@ func main() {
 	// 6. Zero values
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Zero values ---")
-	zeroInt := reflect.Zero(reflect.TypeOf(int(0)))
+	zeroInt := reflect.Zero(reflect.TypeFor[int]())
 	fmt.Printf("reflect.Zero(int) = %v (Kind=%v)\n", zeroInt.Interface(), zeroInt.Kind())
 
-	zeroStruct := reflect.Zero(reflect.TypeOf(Server{}))
+	zeroStruct := reflect.Zero(reflect.TypeFor[Server]())
 	fmt.Printf("reflect.Zero(Server) = %+v\n", zeroStruct.Interface())
 
 	// ------------------------------------------------------------------
@@ -120,8 +120,8 @@ func main() {
 	}
 
 	// Check assignability at the Type level
-	strType := reflect.TypeOf((*string)(nil)).Elem()
-	fmt.Printf("Is string assignable to string: %v\n", reflect.TypeOf("").AssignableTo(strType))
+	strType := reflect.TypeFor[string]()
+	fmt.Printf("Is string assignable to string: %v\n", reflect.TypeFor[string]().AssignableTo(strType))
 
 	fmt.Println("\nDone — see lessons/05-structs for struct field inspection")
 }

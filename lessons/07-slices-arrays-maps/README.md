@@ -26,7 +26,7 @@ Elements of a slice from `reflect.MakeSlice` are addressable and settable via `I
 ## Example
 
 ```go
-sl := reflect.MakeSlice(reflect.SliceOf(reflect.TypeOf(int(0))), 3, 5)
+sl := reflect.MakeSlice(reflect.SliceOf(reflect.TypeFor[int]()), 3, 5)
 sl.Index(0).SetInt(10)
 sl = reflect.Append(sl, reflect.ValueOf(40))
 ```

@@ -28,7 +28,7 @@
 
 ```go
 type myInt int
-reflect.TypeOf(myInt(7)).Name()   // "myInt"
-reflect.TypeOf(myInt(7)).PkgPath() // "main"
-reflect.TypeOf([]int{}).Name()     // "" (unnamed)
+reflect.TypeFor[myInt]().Name()   // "myInt"
+reflect.TypeFor[myInt]().PkgPath() // "main"
+reflect.TypeFor[[]int]().Name()     // "" (unnamed)
 ```

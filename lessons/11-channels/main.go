@@ -23,7 +23,7 @@ func main() {
 	// 1. Create a channel
 	// ------------------------------------------------------------------
 	fmt.Println("--- Create a channel ---")
-	chType := reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0)))
+	chType := reflect.ChanOf(reflect.BothDir, reflect.TypeFor[int]())
 	ch := reflect.MakeChan(chType, 2) // buffered channel of int, cap=2
 	fmt.Printf("ch.Type() = %v\n", ch.Type())
 	fmt.Printf("ch.Cap()  = %d\n", ch.Cap())
@@ -58,7 +58,7 @@ func main() {
 	// 3. TrySend / TryRecv (non-blocking)
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- TrySend / TryRecv ---")
-	ch2 := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 1)
+	ch2 := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeFor[int]()), 1)
 
 	ok := ch2.TrySend(reflect.ValueOf(99))
 	fmt.Printf("TrySend: ok=%v\n", ok) // true
@@ -74,7 +74,7 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- reflect.Select ---")
 
-	chA := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 1)
+	chA := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeFor[int]()), 1)
 
 	// Demo 1: with a SelectDefault case, default wins immediately when nothing is ready
 	cases := []reflect.SelectCase{
@@ -95,7 +95,7 @@ func main() {
 	fmt.Printf("recv case: chosen=%d recvValue=%v recvOk=%v\n", chosen, recvValue.Interface(), recvOk)
 
 	// Demo 3: a send case on a buffered channel with free capacity
-	chB := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 1)
+	chB := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeFor[int]()), 1)
 	chosen, _, _ = reflect.Select([]reflect.SelectCase{
 		{Dir: reflect.SelectSend, Chan: chB, Send: reflect.ValueOf(42)},
 	})
@@ -103,7 +103,7 @@ func main() {
 	fmt.Printf("send case: chosen=%d sent=%v\n", chosen, sent.Interface())
 
 	// Demo 4: receiving from a closed channel returns the zero value and ok=false
-	closed := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 0)
+	closed := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeFor[int]()), 0)
 	closed.Close()
 	vClosed, okClosed := closed.Recv()
 	fmt.Printf("closed channel: value=%v ok=%v IsValid=%v\n", vClosed.Interface(), okClosed, vClosed.IsValid())
@@ -112,9 +112,9 @@ func main() {
 	// 5. Channel direction
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Channel direction ---")
-	recvOnly := reflect.ChanOf(reflect.RecvDir, reflect.TypeOf(int(0)))
-	sendOnly := reflect.ChanOf(reflect.SendDir, reflect.TypeOf(int(0)))
-	both := reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0)))
+	recvOnly := reflect.ChanOf(reflect.RecvDir, reflect.TypeFor[int]())
+	sendOnly := reflect.ChanOf(reflect.SendDir, reflect.TypeFor[int]())
+	both := reflect.ChanOf(reflect.BothDir, reflect.TypeFor[int]())
 	fmt.Printf("recv-only:  %v\n", recvOnly)
 	fmt.Printf("send-only:  %v\n", sendOnly)
 	fmt.Printf("both-dir:   %v\n", both)
@@ -123,7 +123,7 @@ func main() {
 	// 6. Len / Cap on channels
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Len / Cap ---")
-	bufCh := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0))), 3)
+	bufCh := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeFor[int]()), 3)
 	bufCh.Send(reflect.ValueOf(1))
 	bufCh.Send(reflect.ValueOf(2))
 	fmt.Printf("Cap=%d  Len=%d\n", bufCh.Cap(), bufCh.Len())

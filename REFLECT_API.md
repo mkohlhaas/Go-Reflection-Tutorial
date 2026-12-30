@@ -30,8 +30,8 @@ A complete list of every `reflect` function and method used across the 15 lesson
 
 | Function | Lesson | What it does |
 |----------|--------|--------------|
-| `reflect.TypeOf(x any)` | 01–14 | Extracts the dynamic `reflect.Type` from an `any` |
-| `reflect.TypeFor[T]()` | 02, 03 | Returns the `reflect.Type` for type parameter `T` directly (Go 1.22+) |
+| `reflect.TypeOf(x any)` | 01–03, 10, 12–14 | Extracts the dynamic `reflect.Type` from an `any` |
+| `reflect.TypeFor[T]()` | 02–12, 14 | Returns the `reflect.Type` for type parameter `T` directly (Go 1.22+) |
 | `reflect.SliceOf(elem)` | 07, 12 | Creates a `[]T` type |
 | `reflect.ArrayOf(len, elem)` | 07, 12 | Creates an `[n]T` type |
 | `reflect.PointerTo(elem)` | 08, 12 | Creates a `*T` type (`PtrTo` in older Go versions) |

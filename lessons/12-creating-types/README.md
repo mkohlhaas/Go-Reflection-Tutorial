@@ -40,8 +40,8 @@ For most application code, prefer concrete types or generics.
 
 ```go
 t := reflect.StructOf([]reflect.StructField{
-    {Name: "ID", Type: reflect.TypeOf(int(0)), PkgPath: ""},
-    {Name: "Name", Type: reflect.TypeOf(""), PkgPath: ""},
+    {Name: "ID", Type: reflect.TypeFor[int](), PkgPath: ""},
+    {Name: "Name", Type: reflect.TypeFor[string](), PkgPath: ""},
 })
 v := reflect.New(t).Elem()
 v.FieldByName("ID").SetInt(42)

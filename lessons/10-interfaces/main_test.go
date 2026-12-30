@@ -13,7 +13,7 @@ func TestValueOfUnwrapsInterface(t *testing.T) {
 	if v.Kind() != reflect.Pointer {
 		t.Fatalf("ValueOf(interface).Kind() = %v, want Pointer", v.Kind())
 	}
-	if v.Type() != reflect.TypeOf((*StringReader)(nil)) {
+	if v.Type() != reflect.TypeFor[*StringReader]() {
 		t.Fatalf("ValueOf(interface).Type() = %v, want *main.StringReader", v.Type())
 	}
 	if v.Elem().Kind() != reflect.Struct {
@@ -33,7 +33,7 @@ func TestTypedNilInterface(t *testing.T) {
 	if r == nil {
 		t.Fatal("typed nil interface == nil, want false")
 	}
-	if got := reflect.TypeOf(r); got != reflect.TypeOf((*StringReader)(nil)) {
+	if got := reflect.TypeOf(r); got != reflect.TypeFor[*StringReader]() {
 		t.Fatalf("TypeOf(typed nil) = %v, want *main.StringReader", got)
 	}
 
@@ -74,11 +74,11 @@ func TestUntypedNilInterface(t *testing.T) {
 }
 
 func TestImplementsPointerReceiver(t *testing.T) {
-	readerType := reflect.TypeOf((*Reader)(nil)).Elem()
-	if reflect.TypeOf(StringReader{}).Implements(readerType) {
+	readerType := reflect.TypeFor[Reader]()
+	if reflect.TypeFor[StringReader]().Implements(readerType) {
 		t.Fatal("StringReader implements Reader, want false")
 	}
-	if !reflect.TypeOf(&StringReader{}).Implements(readerType) {
+	if !reflect.TypeFor[*StringReader]().Implements(readerType) {
 		t.Fatal("*StringReader does not implement Reader, want true")
 	}
 }

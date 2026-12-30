@@ -43,7 +43,7 @@ func GetNameDirect(u User) string {
 // ------------------------------------------------------------------
 // Best practice: cache reflect.Type
 // ------------------------------------------------------------------
-var userType = reflect.TypeOf(User{})
+var userType = reflect.TypeFor[User]()
 
 func IsUser(v any) bool {
 	return reflect.TypeOf(v) == userType

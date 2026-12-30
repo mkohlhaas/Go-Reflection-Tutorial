@@ -25,6 +25,6 @@ Structs are the most common reflection target. You can enumerate fields, read th
 ## Example
 
 ```go
-tag := reflect.TypeOf(p).Field(i).Tag
+tag := reflect.TypeFor[Person]().Field(i).Tag
 jsonName := tag.Get("json") // "name"
 ```

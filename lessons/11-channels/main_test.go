@@ -6,7 +6,7 @@ import (
 )
 
 func intChanType() reflect.Type {
-	return reflect.ChanOf(reflect.BothDir, reflect.TypeOf(int(0)))
+	return reflect.ChanOf(reflect.BothDir, reflect.TypeFor[int]())
 }
 
 func TestSelectDefaultReturnsInvalidValue(t *testing.T) {

@@ -25,13 +25,13 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("--- reflect.Zero / reflect.New ---")
 
-	zeroInt := reflect.Zero(reflect.TypeOf(int(0)))
+	zeroInt := reflect.Zero(reflect.TypeFor[int]())
 	fmt.Printf("Zero(int) = %v\n", zeroInt.Interface())
 
-	zeroStr := reflect.Zero(reflect.TypeOf(""))
+	zeroStr := reflect.Zero(reflect.TypeFor[string]())
 	fmt.Printf("Zero(string) = %q\n", zeroStr.Interface())
 
-	newInt := reflect.New(reflect.TypeOf(int(0))) // *int
+	newInt := reflect.New(reflect.TypeFor[int]()) // *int
 	newInt.Elem().SetInt(7)
 	fmt.Printf("New(int).Elem() = %v\n", newInt.Elem().Interface())
 
@@ -40,8 +40,8 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Type composition ---")
 
-	intType := reflect.TypeOf(int(0))
-	stringType := reflect.TypeOf("")
+	intType := reflect.TypeFor[int]()
+	stringType := reflect.TypeFor[string]()
 
 	sliceType := reflect.SliceOf(intType)
 	fmt.Printf("SliceOf(int) = %v\n", sliceType) // []int
@@ -102,7 +102,7 @@ func main() {
 		},
 		{
 			Name:      "Embedded",
-			Type:      reflect.TypeOf(struct{ X int }{}),
+			Type:      reflect.TypeFor[struct{ X int }](),
 			Anonymous: true,
 			PkgPath:   "", // exported
 		},

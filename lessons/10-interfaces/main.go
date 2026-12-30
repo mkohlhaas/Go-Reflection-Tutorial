@@ -78,7 +78,7 @@ func main() {
 	vVal := reflect.ValueOf(&val).Elem() // Kind = Interface
 
 	// Check the underlying concrete type
-	intType := reflect.TypeOf(int(0))
+	intType := reflect.TypeFor[int]()
 	if vVal.Kind() == reflect.Interface {
 		concreteType := vVal.Elem().Type()
 		if concreteType == intType {
@@ -130,9 +130,9 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Implements check ---")
 	sr := &StringReader{data: "x"}
-	readerType := reflect.TypeOf((*Reader)(nil)).Elem() // the Reader interface type
-	fmt.Printf("*StringReader implements Reader: %v\n", reflect.TypeOf(sr).Implements(readerType))
-	fmt.Printf("StringReader implements Reader: %v\n", reflect.TypeOf(StringReader{}).Implements(readerType)) // false (method on pointer)
+	readerType := reflect.TypeFor[Reader]() // the Reader interface type
+	fmt.Printf("*StringReader implements Reader: %v\n", reflect.TypeFor[*StringReader]().Implements(readerType))
+	fmt.Printf("StringReader implements Reader: %v\n", reflect.TypeFor[StringReader]().Implements(readerType)) // false (method on pointer)
 
 	// ------------------------------------------------------------------
 	// 6. Getting a method from an interface value
