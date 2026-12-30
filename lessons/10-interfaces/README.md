@@ -72,7 +72,7 @@ If you need the interface `Kind`, take the address of the interface variable and
 
 ```go
 var r Reader = &StringReader{data: "hello"}
-v := reflect.ValueOf(r)  // v.Kind() == Ptr, v.Type() == *StringReader
+v := reflect.ValueOf(r)  // v.Kind() == ptr, v.Type() == *StringReader
 ```
 
 `v` is the concrete `*StringReader` pointer — the "actual data" the interface holds.
@@ -80,8 +80,8 @@ v := reflect.ValueOf(r)  // v.Kind() == Ptr, v.Type() == *StringReader
 But note: that concrete value might itself be a pointer. So you often need a second `.Elem()` to reach the struct:
 
 ```go
-v := reflect.ValueOf(r)        // Kind == Ptr (the *StringReader)
-concrete := v.Elem()           // Kind == Struct (the StringReader)
+v := reflect.ValueOf(r)        // Kind == ptr (the *StringReader)
+concrete := v.Elem()           // Kind == struct (the StringReader)
 ```
 
 | Expression | Kind | What you get |
@@ -91,6 +91,31 @@ concrete := v.Elem()           // Kind == Struct (the StringReader)
 | `reflect.ValueOf(&r).Elem()` | `Interface` | The interface value itself |
 
 So "unwraps one layer" = gives you the dynamic value, but that value might be a pointer requiring another deref.
+
+### Why you can't get `Kind == Interface` directly from `ValueOf`
+
+```go
+var s any = "hello"
+v := reflect.ValueOf(s)
+v.Kind()  // reflect.String  ← NOT reflect.Interface!
+```
+
+`reflect.ValueOf(s)` receives `s` as an `any` parameter. **Go automatically unwraps the interface** when you pass it to a function. So `ValueOf` never sees the interface — it sees the concrete `string` inside.
+
+**The workaround:** To get a `reflect.Value` whose `Kind() == Interface`, you must **take the address of the interface variable first**:
+
+```go
+var s any = "hello"
+v := reflect.ValueOf(&s).Elem()  // Kind == Interface
+```
+
+| Step | Expression | Kind |
+|------|------------|------|
+| 1 | `&s` | `*any` (pointer to interface) |
+| 2 | `reflect.ValueOf(&s)` | `Ptr` (points to interface) |
+| 3 | `.Elem()` | `Interface` (the interface itself) |
+
+Now you have a `reflect.Value` representing the **interface value itself** — you can call `.Elem()` on it again to get the concrete value, check `.IsNil()`, etc.
 
 ## Gotchas
 
@@ -107,7 +132,7 @@ var b Reader = (*StringReader)(nil)     // typed nil interface
 reflect.TypeOf(a)             // nil
 reflect.TypeOf(b)             // *main.StringReader — the concrete type!
 reflect.ValueOf(a).IsValid()  // false
-reflect.ValueOf(b).IsValid()  // true (Kind Ptr, IsNil() == true)
+reflect.ValueOf(b).IsValid()  // true (Kind ptr, IsNil() == true)
 
 // To inspect the interface's type slot, take its address:
 v := reflect.ValueOf(&b).Elem() // Kind Interface
