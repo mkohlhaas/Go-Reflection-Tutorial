@@ -37,6 +37,14 @@ func (r *StringReader) Read(p []byte) (int, error) {
 	return n, nil
 }
 
+// Greeter Person for pointer-receiver Implements example (matches README)
+type (
+	Greeter interface{ Greet() string }
+	Person  struct{ Name string }
+)
+
+func (p *Person) Greet() string { return "Hi, " + p.Name }
+
 func main() {
 	// ------------------------------------------------------------------
 	// 1. reflect.ValueOf unwraps one interface layer
@@ -134,6 +142,12 @@ func main() {
 	fmt.Printf("*StringReader implements Reader: %v\n", reflect.TypeFor[*StringReader]().Implements(readerType))
 	fmt.Printf("StringReader implements Reader: %v\n", reflect.TypeFor[StringReader]().Implements(readerType)) // false (method on pointer)
 
+	// Another example with pointer receiver (like in README)
+	var g Greeter = &Person{Name: "Ada"}
+	v2 := reflect.ValueOf(&g).Elem()                                                                                  // Kind == Interface
+	fmt.Printf("v2.Elem().Type() = %v\n", v2.Elem().Type())                                                           // *main.Person
+	fmt.Printf("*Person implements Greeter: %v\n", reflect.TypeFor[*Person]().Implements(reflect.TypeFor[Greeter]())) // true
+
 	// ------------------------------------------------------------------
 	// 6. Getting a method from an interface value
 	// ------------------------------------------------------------------
@@ -147,5 +161,4 @@ func main() {
 		fmt.Printf("Read returned: n=%v, err=%v\n", res[0].Interface(), res[1].Interface())
 		fmt.Printf("Buffer content: %q\n", string(buf))
 	}
-
 }
