@@ -47,8 +47,8 @@ func main() {
 	vp := reflect.ValueOf(p)
 	tp := reflect.TypeFor[Person]()
 
-	fmt.Printf("NumField = %d\n", tp.NumField())
-	for i := 0; i < tp.NumField(); i++ {
+	fmt.Printf("NumField = %d\n", tp.NumField()) // 6
+	for i := range tp.NumField() {
 		f := tp.Field(i)
 		fv := vp.Field(i)
 		fmt.Printf("  Field %d: %-10s type=%-15s tag=%q\n", i, f.Name, f.Type, f.Tag)
@@ -60,14 +60,15 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- FieldByName / FieldByIndex ---")
 	vName := vp.FieldByName("Name")
-	fmt.Printf("FieldByName(\"Name\") = %v\n", vName.Interface())
+	fmt.Printf("FieldByName(\"Name\") = %v\n", vName.Interface()) // Ada
 
 	// Nested field: derive the index path instead of hardcoding field positions
 	addrField, _ := tp.FieldByName("Address")
 	cityField, _ := addrField.Type.FieldByName("City")
+	// emailField, _ := tp.FieldByName("Address").Type.FieldByName("Email") // ⚠️ multiple-value tp.FieldByName("Address") (value of type (reflect.StructField, bool)) in single-value context [TooManyValues]
 	path := []int{addrField.Index[0], cityField.Index[0]}
 	vCity := vp.FieldByIndex(path)
-	fmt.Printf("FieldByIndex(%v) (Address.City) = %v\n", path, vCity.Interface())
+	fmt.Printf("FieldByIndex(%v) (Address.City) = %v\n", path, vCity.Interface()) // Paris
 
 	// ------------------------------------------------------------------
 	// 3. Reading struct tags
@@ -75,17 +76,16 @@ func main() {
 	fmt.Println("\n--- Struct tags ---")
 	f, _ := tp.FieldByName("Email")
 	tag := f.Tag
-	fmt.Printf("Email tag: %q\n", tag)
-	fmt.Printf("  json key: %q\n", tag.Get("json"))
-	fmt.Printf("  xml key:  %q\n", tag.Get("xml"))
+	fmt.Printf("Email tag: %q\n", tag)              // 'json:"email" xml:"-"'
+	fmt.Printf("  json key: %q\n", tag.Get("json")) // 'email'
+	fmt.Printf("  xml key:  %q\n", tag.Get("xml"))  // '-'
 
 	// Iterate all tags
 	fmt.Println("All json tags:")
-	for i := 0; i < tp.NumField(); i++ {
-		f := tp.Field(i)
+	for f := range tp.Fields() {
 		jsonTag := f.Tag.Get("json")
 		if jsonTag != "" {
-			fmt.Printf("  %-10s -> %q\n", f.Name, jsonTag)
+			fmt.Printf("  %-10s -> %q\n", f.Name, jsonTag) // "id" "name" "email" "age" "address"
 		}
 	}
 
@@ -102,49 +102,49 @@ func main() {
 		Label string
 	}
 
-	w := Wrapper{Base: Base{ID: 7, Tags: []string{"a", "b"}}, Label: "hello"}
+	w := Wrapper{ID: 7, Tags: []string{"a", "b"}, Label: "hello"}
 	vw := reflect.ValueOf(w)
 	tw := reflect.TypeFor[Wrapper]()
 
-	fmt.Printf("NumField = %d\n", tw.NumField())
-	for i := 0; i < tw.NumField(); i++ {
+	fmt.Printf("NumField = %d\n", tw.NumField()) // 2
+	for i := range tw.NumField() {
 		f := tw.Field(i)
-		fmt.Printf("  Field %d: %-10s Anonymous=%v type=%v\n", i, f.Name, f.Anonymous, f.Type)
+		fmt.Printf("  Field %d: %-10s Anonymous/Embedded=%v type=%v\n", i, f.Name, f.Anonymous, f.Type) // Base Label
 	}
-
-	// Access promoted field directly
-	vID := vw.FieldByName("ID")
-	fmt.Printf("\nPromoted field ID = %v\n", vID.Interface())
 
 	// Access via embedded field then its field
 	vBase := vw.FieldByName("Base")
 	vID2 := vBase.FieldByName("ID")
-	fmt.Printf("Via Base.ID = %v\n", vID2.Interface())
+	fmt.Printf("Via Base.ID = %v\n", vID2.Interface()) // ID = 7
+
+	// Access promoted field directly
+	vID := vw.FieldByName("ID")
+	fmt.Printf("\nPromoted field ID = %v\n", vID.Interface()) // ID = 7
 
 	// ------------------------------------------------------------------
-	// 5. Unexported fields
+	// 5. Unexported fields (in Person)
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Unexported fields ---")
 	fNote, _ := tp.FieldByName("note")
-	fmt.Printf("Field 'note': Exported=%v\n", fNote.PkgPath == "") // PkgPath == "" means exported
+	fmt.Printf("Field 'note': Exported=%v\n", fNote.PkgPath == "") // Exported=false (PkgPath == "" means exported)
 	vNote := vp.FieldByName("note")
-	fmt.Printf("  CanInterface=%v\n", vNote.CanInterface())
-	fmt.Printf("  typed accessor String() = %q (works without Interface())\n", vNote.String())
-	// vNote.Interface() would panic — unexported
+	fmt.Printf("  CanInterface=%v\n", vNote.CanInterface())                                    // false
+	fmt.Printf("  typed accessor String() = %q (works without Interface())\n", vNote.String()) // "secret"
+	// _ = vNote.Interface()                                                                   // ⚠️ panics — note is unexported
 
 	// ------------------------------------------------------------------
 	// 6. Method lookup on structs
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Method lookup ---")
-	fmt.Printf("NumMethod = %d\n", tp.NumMethod())
+	fmt.Printf("NumMethod = %d\n", tp.NumMethod()) // 2
 	for i := 0; i < tp.NumMethod(); i++ {
 		m := tp.Method(i)
-		fmt.Printf("  Method %d: %s  type=%v\n", i, m.Name, m.Type)
+		fmt.Printf("  Method %d: %s  type=%v\n", i, m.Name, m.Type) // [Greet SetAge]
 	}
 
 	mGreet, ok := tp.MethodByName("Greet")
 	if ok {
-		fmt.Printf("\nMethodByName(\"Greet\"): found=%v  name=%s\n", ok, mGreet.Name)
+		fmt.Printf("\nMethodByName(\"Greet\"): found=%v  name=%s\n", ok, mGreet.Name) // <-
 	} else {
 		fmt.Println("\nMethodByName(\"Greet\"): not found")
 	}
@@ -154,6 +154,5 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Field offset ---")
 	fID, _ := tp.FieldByName("ID")
-	fmt.Printf("Field ID Offset = %d bytes\n", fID.Offset)
-
+	fmt.Printf("Field ID Offset = %d bytes\n", fID.Offset) // 0
 }
