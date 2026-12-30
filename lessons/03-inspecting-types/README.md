@@ -17,6 +17,25 @@
 
 `reflect.Type` describes a type's shape and identity, including its full method set. Use it to answer questions like "what methods does this type have?" or "does this type implement that interface?"
 
+## When to use this
+
+Use `reflect.Type` when type decisions happen at runtime:
+
+- Dependency injection or plugin registries validating `Implements` / `AssignableTo`
+- Serializers, ORMs, and tooling walking method sets or checking type identity
+- Debugging named vs unnamed types and value-vs-pointer receiver method sets
+
+```go
+type Notifier interface{ Notify(string) error }
+type EmailNotifier struct{}
+
+func (*EmailNotifier) Notify(string) error { return nil }
+
+notifierType := reflect.TypeFor[Notifier]()
+reflect.TypeFor[*EmailNotifier]().Implements(notifierType) // true
+reflect.TypeFor[EmailNotifier]().Implements(notifierType)  // false — pointer receiver
+```
+
 ## Gotchas
 
 - `Name()` is empty for unnamed types (slices, maps, anonymous structs, `[]int`)

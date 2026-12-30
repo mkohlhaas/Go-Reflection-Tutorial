@@ -26,7 +26,7 @@ You can construct entirely new types and values at runtime with `reflect.StructO
 - `reflect.FuncOf`'s variadic flag controls whether the last parameter is `...T`
 - Types created with `reflect` are not usable with type assertions or type switches directly — you must go through `reflect.Value` methods
 
-## When to use
+## When to use this
 
 `StructOf` and friends are powerful but rare in application code. They're most useful for:
 - Code generators that emit Go source

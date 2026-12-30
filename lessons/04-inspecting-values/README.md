@@ -15,6 +15,23 @@
 
 `reflect.Value` holds the actual data. Use `Interface()` to get the value back as an `any`, or `reflect.TypeAssert[T](v)` to assert it to `T` with an `ok` result. Always check `CanInterface()` first for unexported fields, and `IsValid()` before using any operation's result.
 
+## When to use this
+
+Use `reflect.Value` when you have runtime data whose concrete type or shape is unknown:
+
+- Reading values from `any` — config entries, template data, plugin results — with `TypeAssert`
+- Handling optional/nil values with `IsValid` and `IsNil`
+- Building generic helpers that safely inspect or recover values and respect `CanInterface` for unexported fields
+
+```go
+func asString(v any) (string, bool) {
+    return reflect.TypeAssert[string](reflect.ValueOf(v))
+}
+
+s, ok := asString("hello") // "hello", true
+_, ok = asString(42)       // "", false
+```
+
 ## Gotchas
 
 - `reflect.ValueOf(any)` unwraps one layer of interface — you get the concrete value, not an interface `Kind`

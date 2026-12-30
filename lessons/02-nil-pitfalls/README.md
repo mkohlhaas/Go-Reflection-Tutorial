@@ -19,6 +19,22 @@ Two rules:
 1. **`reflect.TypeOf(x)` can return `nil`** (when `x` is untyped `nil`). Calling any method on that `nil` panics. → Fix: check `if t == nil` first.
 2. **`reflect.ValueOf(x)` never returns `nil`**. Safe to call any method — except `.IsNil()`, which panics on non-nillable kinds. → Fix: check `nillableKinds(v.Kind())` first.
 
+## When to use this
+
+Use these checks at `any` boundaries and in reflective utilities:
+
+- Public APIs or framework code receiving `any` from JSON, plugins, or callers
+- Reflection helpers that may receive nil pointers, slices, maps, channels, funcs, or interfaces
+- Tests comparing an `any` value to `nil` when it might contain a typed nil
+
+```go
+var p *int = nil
+var x any = p
+
+x == nil  // false — the interface holds type *int
+isNil(x)  // true — the safe helper catches typed nil
+```
+
 ## Why this matters
 
 `nil` handling is the #1 source of reflection panics in Go. Untyped nil, typed nil, and typed non-nillable values all look similar but behave completely differently:

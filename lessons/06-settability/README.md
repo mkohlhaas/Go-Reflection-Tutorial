@@ -17,6 +17,22 @@
 
 Settability is the #1 reflection confusion. `reflect.ValueOf(x)` gives you an **unsettable** copy. To modify `x`, you must use `reflect.ValueOf(&x).Elem()` to get a settable reference to the original storage.
 
+## When to use this
+
+Settability matters whenever reflection needs to write back:
+
+- Applying configuration or request data to an existing struct through a pointer
+- Generic field setters and validators that update exported fields
+- Debugging panics from `Set*` on copies, unexported fields, or map elements
+
+```go
+type Settings struct{ Timeout int }
+
+s := Settings{Timeout: 5}
+v := reflect.ValueOf(&s).Elem()
+v.FieldByName("Timeout").SetInt(30) // s.Timeout == 30
+```
+
 ## The memory model
 
 Think of a `reflect.Value` as a handle to storage:

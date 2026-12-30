@@ -43,6 +43,16 @@ That's roughly **30x slower** in this illustrative loop. The `testing.B`
 benchmarks can show a larger ratio (commonly >100x) because the direct call can
 be inlined. Your numbers will vary, but reflection is never free.
 
+## When to use this
+
+Reserve reflection for boundaries and setup work:
+
+- Registering types, handlers, or validators once at startup, then using cached `reflect.Type` values
+- Generic adapters over external data where concrete types are unknown until runtime
+- Debugging tricky cases where panic recovery is needed around untrusted input
+
+Avoid it in hot loops, tight serialization paths, or places generics/code generation can express the same logic.
+
 ## Decision checklist
 
 Before reaching for reflection, ask:

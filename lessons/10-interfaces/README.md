@@ -19,6 +19,26 @@
 
 Interfaces are the trickiest part of reflection. Remember: `reflect.ValueOf` unwraps one interface layer. A truly nil interface is the only one that yields an invalid `Value`; a typed nil (`var r Reader = (*StringReader)(nil)`) is a valid `Value` of pointer kind with `IsNil() == true`, and its interface slot is non-nil.
 
+## When to use this
+
+Interface reflection matters wherever values cross abstraction boundaries:
+
+- Plugin and DI systems checking `Implements` before storing or calling a dependency
+- Inspecting values stored in `any` or interface types to recover their concrete value/type
+- Dynamic callers invoking interface methods selected at runtime, including methods on pointer receivers
+
+```go
+type Greeter interface{ Greet() string }
+type Person struct{ Name string }
+
+func (p *Person) Greet() string { return "Hi, " + p.Name }
+
+var g Greeter = &Person{Name: "Ada"}
+v := reflect.ValueOf(&g).Elem() // Kind == Interface
+v.Elem().Type()                 // *main.Person
+reflect.TypeFor[*Person]().Implements(reflect.TypeFor[Greeter]()) // true
+```
+
 ## Gotchas — read carefully
 
 ### The nil interface vs typed nil

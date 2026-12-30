@@ -16,6 +16,25 @@
 
 `reflect.Select` is the reflection equivalent of Go's `select` statement. It returns the chosen case index, the received value, and whether a value was received — essential for building reflective multiplexers.
 
+## When to use this
+
+Channel reflection is for dynamic concurrency wiring:
+
+- Multiplexers selecting over channels configured or discovered at runtime
+- Pub/sub and plugin buses creating channels with `ChanOf` / `MakeChan`
+- Non-blocking coordination helpers using `TrySend` / `TryRecv`
+
+```go
+ch := reflect.MakeChan(reflect.ChanOf(reflect.BothDir, reflect.TypeFor[string]()), 1)
+ch.Send(reflect.ValueOf("hello"))
+
+cases := []reflect.SelectCase{
+    {Dir: reflect.SelectRecv, Chan: ch},
+    {Dir: reflect.SelectDefault},
+}
+chosen, got, ok := reflect.Select(cases) // 0, "hello", true
+```
+
 ## Gotchas
 
 - `Recv()` blocks if the channel is empty — use `TryRecv()` for non-blocking receives

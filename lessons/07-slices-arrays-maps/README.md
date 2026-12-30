@@ -15,6 +15,20 @@
 
 Elements of a slice from `reflect.MakeSlice` are addressable and settable via `Index(i)` (the slice `Value` itself is not settable). Maps from `reflect.MakeMap` are mutated with `SetMapIndex`; `MapIndex` results are neither settable nor addressable.
 
+## When to use this
+
+Use runtime collection operations when element types are not known at compile time:
+
+- Generic tools that build, copy, filter, or inspect slices, arrays, and maps
+- Dynamic decoders or query builders assembling collections from external schemas
+- Reflection-based libraries that must handle any collection kind uniformly
+
+```go
+m := reflect.MakeMap(reflect.MapOf(reflect.TypeFor[string](), reflect.TypeFor[int]()))
+m.SetMapIndex(reflect.ValueOf("a"), reflect.ValueOf(1)) // map[a:1]
+m.SetMapIndex(reflect.ValueOf("a"), reflect.Value{})    // delete key
+```
+
 ## Gotchas
 
 - `reflect.Copy(dst, src)` copies the smaller of the two lengths

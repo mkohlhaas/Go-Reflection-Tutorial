@@ -24,6 +24,24 @@ Plus a reusable `SetFieldByName(obj, name, value)` helper that enforces all thre
 
 These three laws are the complete mental model for reflection. If a reflection operation panics, it's almost always a violation of one of them.
 
+## When to use this
+
+The laws matter whenever you write or debug reflective code:
+
+- Building safe reflection utilities that set fields or call methods without panicking
+- Implementing formatters, serializers, or ORM mapping code
+- Diagnosing panics caused by unexported fields, non-addressable values, or nil interfaces
+
+```go
+type User struct{ Name string }
+
+u := User{}
+v := reflect.ValueOf(&u).Elem()
+v.FieldByName("Name").SetString("Ada") // settable + exported → OK
+
+reflect.ValueOf(u).FieldByName("Name").CanSet() // false — non-addressable copy
+```
+
 ## Quick reference
 
 | Operation | Requires |

@@ -21,6 +21,24 @@ is a one-character change (`p` → `p *Person`), but its effects go far beyond m
 
 Everything below follows from this rule.
 
+## When to use this
+
+Check method sets and receiver choices when:
+
+- Designing a type's API and deciding between value and pointer receivers
+- Verifying interface satisfaction at compile time or with `reflect.Type.Implements`
+- Debugging why a method is missing from a value's method set or reflection lookup
+
+```go
+type Greeter interface{ Greet() string }
+type Person struct{ Name string }
+
+func (p *Person) Greet() string { return "Hi, " + p.Name }
+
+var _ Greeter = (*Person)(nil) // *Person implements Greeter
+// var _ Greeter = Person{}    // compile error: Greet is not in Person's method set
+```
+
 ## Keep receiver types consistent
 
 Go's style guidance is to avoid mixing value and pointer receivers on the same type: choose **all value receivers** or **all pointer receivers**. If any method needs to mutate the value, use pointer receivers for the whole type.

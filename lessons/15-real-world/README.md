@@ -24,7 +24,7 @@ These are realistic patterns: tag-based serialization (like JSON/XML), plugin sy
 | Sort by field | `FieldByName`, `sort.Slice`, numeric/string comparison |
 | Struct to map | Recursion, nested structs, unexported field skipping |
 
-## When reflection fits
+## When to use this
 
 Reflection is a good fit when:
 

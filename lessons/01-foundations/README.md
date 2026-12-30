@@ -23,6 +23,25 @@ Reflection always starts from an `any`. `reflect.TypeOf` and `reflect.ValueOf` a
 In modern Go (1.18+), `any` is just an alias for `interface{}`. Use `any` when you mean the empty interface. Keep `interface{}` when talking about interface types in general (e.g. `io.Reader`, `error`).
 
 
+## When to use this
+
+Reach for reflection when a value only exists as `any` and you need to inspect its runtime type or kind:
+
+- Logging, debugging, and formatting helpers that describe arbitrary values
+- Decoders, serializers, and plugin APIs that accept `any`
+- Debugging why two values share a kind but have different named types
+
+```go
+func describe(x any) string {
+    return fmt.Sprintf("type=%v kind=%v", reflect.TypeOf(x), reflect.ValueOf(x).Kind())
+}
+
+describe(42)         // type=int kind=int
+describe([]string{}) // type=[]string kind=slice
+```
+
+If the concrete type is already known statically, prefer normal Go code, `%T`, type switches, or generics.
+
 ## Key Takeaways
 
 - **Underlying Categories**: While `[]int` and `[]string` are different *types*, they share the same *Kind* (`slice`). Similarly, `&struct{}{}` has the type `*struct {}` (a pointer to an empty struct), so its Kind is `ptr`.

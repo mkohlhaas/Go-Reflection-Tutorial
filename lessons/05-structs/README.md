@@ -15,6 +15,24 @@
 
 Structs are the most common reflection target. You can enumerate fields, read their tags (e.g. `json:"name"`), and navigate into nested or embedded fields with `FieldByIndex`.
 
+## When to use this
+
+Struct reflection shows up whenever field names or tags drive behavior:
+
+- JSON/YAML/TOML encoders and decoders reading struct tags
+- Validation, form binding, and configuration loaders mapping data to fields
+- Generic diff, debug, or conversion tools traversing nested and embedded fields
+
+```go
+type Product struct {
+    ID   int    `json:"id"`
+    Name string `json:"name"`
+}
+
+field, _ := reflect.TypeFor[Product]().FieldByName("Name")
+jsonName := field.Tag.Get("json") // "name"
+```
+
 ## Gotchas
 
 - `FieldByIndex(path)` navigates nested fields: build `path` from `StructField.Index` slices rather than hardcoding indexes
