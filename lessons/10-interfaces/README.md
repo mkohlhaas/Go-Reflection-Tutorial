@@ -19,6 +19,34 @@
 
 Interfaces are the trickiest part of reflection. Remember: `reflect.ValueOf` unwraps one interface layer. An **untyped nil** ("truly nil") interface is the only one that yields an invalid `Value`; a typed nil (e.g. `var r Reader = (*StringReader)(nil)`) is a valid `Value` of pointer kind with `IsNil() == true`, and its **type slot** is non-nil.
 
+## Mental model: interface = type slot + value slot
+
+Every interface value in Go is two words (two pointers):
+
+```
+┌─────────────────────────────────────┐
+│ interface value (2 words)           │
+├──────────────────┬──────────────────┤
+│ Type slot        │ Value slot       │
+│ (*_type)         │ (unsafe.Pointer) │
+└──────────────────┴──────────────────┘
+```
+
+| Scenario | Type slot | Value slot | `i == nil` |
+|----------|-----------|------------|------------|
+| `var i any = nil` | `nil` | `nil` | **true** |
+| `var r Reader = (*StringReader)(nil)` | `*StringReader` | `nil` | **false** |
+| `var s any = "hello"` | `string` | `"hello"` | **false** |
+| `var r Reader = &StringReader{...}` | `*StringReader` | ptr to struct | **false** |
+
+**`i == nil` is true only when BOTH slots are nil.** A typed nil has a populated type slot — it's not nil.
+
+This model explains everything:
+- `reflect.ValueOf(x)` unwraps → you see the **value slot** content
+- `reflect.ValueOf(&iface).Elem()` → you see the **interface itself** (both slots)
+- `.IsNil()` on interface Value → checks if **type slot** is nil
+- `.Elem().IsNil()` → checks if **value slot** is nil (for pointers)
+
 ## When to use this
 
 Interface reflection matters wherever values cross abstraction boundaries:
