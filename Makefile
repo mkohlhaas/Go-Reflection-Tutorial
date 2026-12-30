@@ -31,6 +31,12 @@ run-$(1):
 endef
 $(foreach name,$(LESSON_NAMES),$(eval $(call make_lesson_target,$(name))))
 
+# Extra Lesson 3 example: pointer-receiver method sets
+.PHONY: run-03-pointer-receiver
+run-03-pointer-receiver:
+	@echo "=== Running lessons/03-inspecting-types/pointer-receiver ==="
+	@go run "./lessons/03-inspecting-types/pointer-receiver"
+
 # Run every lesson in order
 run-all:
 	@echo "Running all $(words $(LESSON_DIRS)) lessons..."
@@ -65,6 +71,7 @@ help:
 	@echo ""
 	@echo "Per-lesson targets (run any lesson directly):"
 	@for n in $(LESSON_NAMES); do echo "  make run-$$n"; done
+	@echo "  make run-03-pointer-receiver   # Lesson 3 extra example"
 	@echo ""
 	@echo "General targets:"
 	@echo "  make run-all      Run every lesson in order"

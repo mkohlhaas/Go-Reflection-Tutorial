@@ -32,3 +32,22 @@ reflect.TypeFor[myInt]().Name()   // "myInt"
 reflect.TypeFor[myInt]().PkgPath() // "main"
 reflect.TypeFor[[]int]().Name()     // "" (unnamed)
 ```
+
+## Extra: value vs pointer receiver
+
+**Core rule:**
+- **Value receiver** `func (T) M()` → `M` belongs to both `T` and `*T`.
+- **Pointer receiver** `func (*T) M()` → `M` belongs only to `*T`.
+
+Embedded-method promotion, interface satisfaction, and `reflect.Type` method
+counts all follow from this rule.
+
+See [`pointer-receiver/`](./pointer-receiver) for a standalone example comparing
+the method sets of `Person` and `*Person`, including promoted methods and
+interface satisfaction.
+
+Run it with:
+
+```sh
+make run-03-pointer-receiver
+```
