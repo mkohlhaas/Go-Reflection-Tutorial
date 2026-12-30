@@ -15,6 +15,16 @@
 
 `Call` invokes a function with `[]reflect.Value` arguments and returns `[]reflect.Value` results. `MakeFunc` lets you build closures at runtime that match a given function type.
 
+## When to use this
+
+Call directly when the function and argument types are known at compile time (`add(3, 4)`). Reflection helps when they aren't:
+
+- **Registry/plugin dispatch** — functions stored as `any` in a map and selected at runtime
+- **Method invocation by name** — calling a method discovered via `MethodByName`, such as in an RPC or framework handler
+- **Adapters over unknown signatures** — helpers like `Invoke(fn any, args ...any)` receiving functions and values parsed from JSON, CLI flags, or config
+
+In those cases the concrete function and argument types are not statically known, so `ValueOf(...).Call(...)` is required. The local function literal used in this lesson's example is just a simple way to demonstrate the mechanics.
+
 ## Gotchas
 
 - Methods are returned **sorted by name** — don't rely on `Method(i)` for a specific method; use `MethodByName()`
