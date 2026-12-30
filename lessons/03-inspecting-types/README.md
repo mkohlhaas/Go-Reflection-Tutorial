@@ -45,7 +45,7 @@ counts all follow from this rule.
 See [`pointer-receiver/`](./pointer-receiver) for a standalone example comparing
 the method sets of `Person` and `*Person`, including promoted methods and
 interface satisfaction. Its [README](./pointer-receiver/README.md) explains the
-full blast radius of changing `func (p T)` to `func (p *T)`.
+wide blast radius of this one-character change (`p` → `p *Person`).
 
 Run it with:
 
