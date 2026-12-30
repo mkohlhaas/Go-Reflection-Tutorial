@@ -154,7 +154,6 @@ func main() {
 	obj := NewOf(Config{})
 	fmt.Printf("NewOf(Config{}) = %+v\n", obj)
 
-	fmt.Println("\nDone — see lessons/13-laws for the three laws of reflection")
 }
 
 // Config is used by the NewOf helper below.

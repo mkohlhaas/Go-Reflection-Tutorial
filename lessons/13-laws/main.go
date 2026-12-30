@@ -131,7 +131,6 @@ func main() {
 	err = SetFieldByName(me, "Name", "nope") // not a pointer -> not settable
 	fmt.Printf("SetFieldByName(me, Name, nope): err=%v (not settable)\n", err)
 
-	fmt.Println("\nDone — see lessons/14-best-practices for performance and guidance")
 }
 
 // SetFieldByName sets an exported field of a struct (pointer required) by name.

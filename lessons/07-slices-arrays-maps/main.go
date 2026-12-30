@@ -108,5 +108,4 @@ func main() {
 		fmt.Printf("  %s = %v\n", k, mp3.MapIndex(k))
 	}
 
-	fmt.Println("\nDone — see lessons/08-pointers for pointer reflection")
 }

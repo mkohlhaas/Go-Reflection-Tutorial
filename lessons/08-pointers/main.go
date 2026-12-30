@@ -118,5 +118,4 @@ func main() {
 	vc.Elem().FieldByName("Port").SetInt(9000)
 	fmt.Printf("c = %+v\n", c)
 
-	fmt.Println("\nDone — see lessons/09-functions-methods for calling code dynamically")
 }

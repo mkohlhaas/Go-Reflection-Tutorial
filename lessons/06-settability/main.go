@@ -166,5 +166,4 @@ func main() {
 	}(c)
 	fmt.Printf("  after func:  %q\n", c.Host) // still "orig"
 
-	fmt.Println("\nDone — see lessons/07-slices-arrays-maps for collection types")
 }

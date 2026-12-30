@@ -148,5 +148,4 @@ func main() {
 		fmt.Printf("Buffer content: %q\n", string(buf))
 	}
 
-	fmt.Println("\nDone — see lessons/11-channels for channel reflection")
 }

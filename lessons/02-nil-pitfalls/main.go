@@ -106,5 +106,4 @@ func main() {
 		fmt.Printf("isNil(%T) = %v\n", c, isNil(c))
 	}
 
-	fmt.Println("\nDone — these three pitfalls cause most reflection nil panics.")
 }

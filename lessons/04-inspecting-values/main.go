@@ -123,5 +123,4 @@ func main() {
 	strType := reflect.TypeFor[string]()
 	fmt.Printf("Is string assignable to string: %v\n", reflect.TypeFor[string]().AssignableTo(strType))
 
-	fmt.Println("\nDone — see lessons/05-structs for struct field inspection")
 }

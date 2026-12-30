@@ -156,5 +156,4 @@ func main() {
 	fID, _ := tp.FieldByName("ID")
 	fmt.Printf("Field ID Offset = %d bytes\n", fID.Offset)
 
-	fmt.Println("\nDone — see lessons/06-settability for modifying values")
 }

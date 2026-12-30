@@ -130,5 +130,4 @@ func main() {
 	bufCh.Recv()
 	fmt.Printf("after one Recv: Cap=%d  Len=%d\n", bufCh.Cap(), bufCh.Len())
 
-	fmt.Println("\nDone — see lessons/12-creating-types for building types at runtime")
 }

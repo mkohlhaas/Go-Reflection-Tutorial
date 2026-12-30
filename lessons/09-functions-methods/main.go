@@ -132,7 +132,6 @@ func main() {
 	result := Invoke(Calculator{}.Add, 21, 21)
 	fmt.Printf("Calculator{}.Add(21, 21) = %v\n", result)
 
-	fmt.Println("\nDone — see lessons/10-interfaces for interface unwrapping")
 }
 
 // Invoke calls fn with the given arguments and returns the first result (or nil
