@@ -70,13 +70,13 @@ func main() {
 	// a Kind=interface Value directly from it. Instead, take a pointer to an
 	// interface variable and Elem() it:
 	var s any = "hello"
+	fmt.Printf("reflect.TypeOf(s) = %v\n", reflect.TypeOf(s)) // string
+
+	// Going through the interface:
 	vs := reflect.ValueOf(&s).Elem()
 	fmt.Printf("vs.Kind() = %v (Interface)\n", vs.Kind())       // Kind = interface
 	fmt.Printf("vs.Elem().Kind() = %v\n", vs.Elem().Kind())     // string
 	fmt.Printf("vs.Elem().String() = %q\n", vs.Elem().String()) // "hello"
-
-	// Alternatively, reflect.TypeOf gives the concrete type directly:
-	fmt.Printf("reflect.TypeOf(s) = %v\n", reflect.TypeOf(s)) // string
 
 	// ------------------------------------------------------------------
 	// 3. Type assertion via reflection
@@ -92,13 +92,13 @@ func main() {
 		if concreteType == intType {
 			fmt.Println("It's an int")
 		} else {
-			fmt.Printf("It's a %s, not an int\n", concreteType)
+			fmt.Printf("It's a %s, not an int\n", concreteType) // <- string
 		}
 	}
 
 	// Simpler: Interface() + type assertion
 	if str, ok := vVal.Interface().(string); ok {
-		fmt.Printf("It's a string: %q\n", str)
+		fmt.Printf("It's a string: %q\n", str) // <- string
 	}
 
 	// ------------------------------------------------------------------
@@ -106,13 +106,17 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Nil interface edge cases ---")
 
-	// (a) A truly nil interface
+	// (a) A truly nil interface (untyped nil)
 	var nilIface any = nil
-	vNil := reflect.ValueOf(nilIface)
 	fmt.Printf("nil interface: TypeOf=%v\n", reflect.TypeOf(nilIface)) // <nil>
+	vNil := reflect.ValueOf(nilIface)
 	fmt.Printf("nil interface: IsValid=%v\n", vNil.IsValid())          // false
 	vNilBox := reflect.ValueOf(&nilIface).Elem()                       // Kind Interface
 	fmt.Printf("&nilIface.Elem(): Kind=%v  IsNil=%v  Elem.IsValid=%v\n", vNilBox.Kind(), vNilBox.IsNil(), vNilBox.Elem().IsValid())
+
+	// Why the difference?
+	// reflect.ValueOf(nilIface) unwraps the interface → finds nothing → invalid Value
+	// reflect.ValueOf(&nilIface).Elem() gets the interface variable itself (valid, Kind=Interface, IsNil=true)
 
 	// (b) A typed nil pointer stored in an interface — NOT a nil interface!
 	var nilPtr *StringReader = nil
