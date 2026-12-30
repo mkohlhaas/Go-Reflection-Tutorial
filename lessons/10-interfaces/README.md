@@ -58,6 +58,8 @@ reflect.ValueOf(&g).Elem() // Kind == Ptr (points to *Person), NOT Interface
 
 The rule: `reflect.ValueOf(&x).Elem()` yields `Kind == Interface` iff `x` is an interface-typed variable.
 
+### `reflect.ValueOf` unwraps to the concrete value
+
 ```go
 var s any = "hello"
 v := reflect.ValueOf(s)
@@ -65,6 +67,30 @@ v.Kind() // reflect.String, NOT reflect.Interface
 ```
 
 If you need the interface `Kind`, take the address of the interface variable and call `Elem()`: `reflect.ValueOf(&s).Elem()`.
+
+`reflect.ValueOf(x)` gives you the **concrete value** stored inside the interface, not the interface itself:
+
+```go
+var r Reader = &StringReader{data: "hello"}
+v := reflect.ValueOf(r)  // v.Kind() == Ptr, v.Type() == *StringReader
+```
+
+`v` is the concrete `*StringReader` pointer — the "actual data" the interface holds.
+
+But note: that concrete value might itself be a pointer. So you often need a second `.Elem()` to reach the struct:
+
+```go
+v := reflect.ValueOf(r)        // Kind == Ptr (the *StringReader)
+concrete := v.Elem()           // Kind == Struct (the StringReader)
+```
+
+| Expression | Kind | What you get |
+|------------|------|--------------|
+| `reflect.ValueOf(r)` | `Ptr` | The pointer value inside the interface |
+| `.Elem()` on that | `Struct` | The actual struct data |
+| `reflect.ValueOf(&r).Elem()` | `Interface` | The interface value itself |
+
+So "unwraps one layer" = gives you the dynamic value, but that value might be a pointer requiring another deref.
 
 ## Gotchas
 
