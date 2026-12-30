@@ -54,7 +54,7 @@ func main() {
 	v := reflect.ValueOf(r)
 
 	// ValueOf receives r as an any, so the interface is already unwrapped:
-	fmt.Printf("v.Kind() = %v\n", v.Kind()) // Ptr (dynamic type is *StringReader)
+	fmt.Printf("v.Kind() = %v\n", v.Kind()) // ptr                (dynamic type is *StringReader)
 	fmt.Printf("v.Type() = %v\n", v.Type()) // *main.StringReader (not main.Reader)
 
 	// .Elem() on the pointer dereferences it to the struct value:
