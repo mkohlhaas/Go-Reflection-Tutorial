@@ -59,7 +59,7 @@ func main() {
 
 	// .Elem() on the pointer dereferences it to the struct value:
 	concrete := v.Elem()
-	fmt.Printf("concrete.Kind() = %v\n", concrete.Kind()) // Struct
+	fmt.Printf("concrete.Kind() = %v\n", concrete.Kind()) // struct
 	fmt.Printf("concrete.Type() = %v\n", concrete.Type()) // main.StringReader
 
 	// ------------------------------------------------------------------
@@ -67,12 +67,12 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Dynamic type ---")
 	// reflect.ValueOf always unwraps one level of interface, so you can't get
-	// a Kind=Interface Value directly from it. Instead, take a pointer to an
+	// a Kind=interface Value directly from it. Instead, take a pointer to an
 	// interface variable and Elem() it:
 	var s any = "hello"
-	vs := reflect.ValueOf(&s).Elem() // Kind = Interface
-	fmt.Printf("vs.Kind() = %v (Interface)\n", vs.Kind())
-	fmt.Printf("vs.Elem().Kind() = %v\n", vs.Elem().Kind())     // String
+	vs := reflect.ValueOf(&s).Elem()
+	fmt.Printf("vs.Kind() = %v (Interface)\n", vs.Kind())       // Kind = interface
+	fmt.Printf("vs.Elem().Kind() = %v\n", vs.Elem().Kind())     // string
 	fmt.Printf("vs.Elem().String() = %q\n", vs.Elem().String()) // "hello"
 
 	// Alternatively, reflect.TypeOf gives the concrete type directly:

@@ -122,8 +122,8 @@ Now you have a `reflect.Value` representing the **interface value itself** — y
 ```go
 var s any = "hello"
 vp := reflect.ValueOf(&s)
-// vp.Kind() == reflect.Ptr
 // vp.Type() == *any  (pointer to interface)
+// vp.Kind() == reflect.Ptr
 ```
 
 | Expression | Kind | What it points to |
