@@ -17,7 +17,7 @@
 
 ## Key takeaway
 
-Interfaces are the trickiest part of reflection. Remember: `reflect.ValueOf` unwraps one interface layer. An **untyped nil** ("truly nil") interface is the only one that yields an invalid `Value`; a typed nil (e.g. `var r Reader = (*StringReader)(nil)`) is a valid `Value` of pointer kind with `IsNil() == true`, and its interface slot is non-nil.
+Interfaces are the trickiest part of reflection. Remember: `reflect.ValueOf` unwraps one interface layer. An **untyped nil** ("truly nil") interface is the only one that yields an invalid `Value`; a typed nil (e.g. `var r Reader = (*StringReader)(nil)`) is a valid `Value` of pointer kind with `IsNil() == true`, and its **type slot** is non-nil.
 
 ## When to use this
 
@@ -56,10 +56,10 @@ reflect.TypeOf(b)             // *main.StringReader — the concrete type!
 reflect.ValueOf(a).IsValid()  // false
 reflect.ValueOf(b).IsValid()  // true (Kind Ptr, IsNil() == true)
 
-// To inspect the interface slot itself, take its address:
+// To inspect the interface's type slot, take its address:
 v := reflect.ValueOf(&b).Elem() // Kind Interface
-v.IsNil()                       // false — the interface holds a type
-v.Elem().IsNil()                // true  — the contained pointer is nil
+v.IsNil()                       // false — the interface holds a type (type slot is populated)
+v.Elem().IsNil()                // true  — the contained pointer is nil (value slot is nil)
 ```
 
 ### `reflect.ValueOf` unwraps
