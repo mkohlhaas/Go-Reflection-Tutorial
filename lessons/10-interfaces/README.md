@@ -39,6 +39,13 @@ v.Elem().Type()                                                   // *main.Perso
 reflect.TypeFor[*Person]().Implements(reflect.TypeFor[Greeter]()) // true
 ```
 
+> **Why `var g Greeter` matters:**
+> `reflect.ValueOf(&g).Elem()` yields `Kind == Interface` only when `g` has an **interface type**.
+> - `var g Greeter = ...` ✓ — `g` is interface type
+> - `g := Greeter(...)` ✓ — `g` is interface type
+> - `var g any = ...` ✓ — `g` is interface type
+> - `g := &Person{...}` ✗ — `g` is `*Person` (concrete); `ValueOf(&g).Elem()` gives `Kind == Ptr`
+
 ## Gotchas — read carefully
 
 > **Note:** The typed vs untyped nil distinction is covered in depth in [Lesson 2](../02-nil-pitfalls/README.md). This section focuses on the interface-specific reflection behavior.
