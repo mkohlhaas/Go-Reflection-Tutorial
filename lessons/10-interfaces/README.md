@@ -62,6 +62,40 @@ v.IsNil()                       // false — the interface holds a type (type sl
 v.Elem().IsNil()                // true  — the contained pointer is nil (value slot is nil)
 ```
 
+#### Visual comparison
+
+**Untyped nil** — `var a any = nil`
+
+```mermaid
+flowchart TB
+    UI["interface a"]
+    UT["Type slot: nil"]
+    UV["Value slot: nil"]
+    URC["a == nil → true"]
+    UI --> UT & UV
+    UI -.-> URC
+
+    classDef default fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    classDef result fill:#ffebee,stroke:#b71c1c,stroke-width:2px
+    class URC result
+```
+
+**Typed nil** — `var b Reader = (*StringReader)(nil)`
+
+```mermaid
+flowchart TB
+    TI["interface b"]
+    TT["Type slot: *StringReader"]
+    TV["Value slot: nil"]
+    TRC["b == nil → false!"]
+    TI --> TT & TV
+    TI -.-> TRC
+
+    classDef default fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef result fill:#ffebee,stroke:#b71c1c,stroke-width:2px
+    class TRC result
+```
+
 ### `reflect.ValueOf` unwraps
 
 ```go
