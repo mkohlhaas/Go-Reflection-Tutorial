@@ -13,22 +13,14 @@ func TestValueAndPointerReceiverMethodSets(t *testing.T) {
 	if got, want := methodNames(valueType), []string{}; !slices.Equal(got, want) {
 		t.Fatalf("Person methods = %v, want %v", got, want)
 	}
-	if got, want := methodNames(ptrType), []string{"Birthday", "Greet", "SetAge"}; !slices.Equal(got, want) {
+	if got, want := methodNames(ptrType), []string{"Birthday", "Greet"}; !slices.Equal(got, want) {
 		t.Fatalf("*Person methods = %v, want %v", got, want)
 	}
-	if _, ok := valueType.MethodByName("SetAge"); ok {
-		t.Fatal("Person.MethodByName(\"SetAge\") found, want false (pointer receiver)")
+	if _, ok := valueType.MethodByName("Greet"); ok {
+		t.Fatal("Person.MethodByName(\"Greet\") found, want false (pointer receiver)")
 	}
-	if _, ok := ptrType.MethodByName("SetAge"); !ok {
-		t.Fatal("*Person.MethodByName(\"SetAge\") not found")
-	}
-
-	agerType := reflect.TypeFor[Ager]()
-	if valueType.Implements(agerType) {
-		t.Fatal("Person implements Ager, want false (pointer receiver)")
-	}
-	if !ptrType.Implements(agerType) {
-		t.Fatal("*Person does not implement Ager, want true")
+	if _, ok := ptrType.MethodByName("Greet"); !ok {
+		t.Fatal("*Person.MethodByName(\"Greet\") not found")
 	}
 }
 
@@ -39,7 +31,7 @@ func TestPromotedMethodsOnEmbeddedStruct(t *testing.T) {
 	if got, want := methodNames(employeeType), []string{"Work"}; !slices.Equal(got, want) {
 		t.Fatalf("Employee methods = %v, want %v", got, want)
 	}
-	if got, want := methodNames(employeePtrType), []string{"Birthday", "Greet", "SetAge", "Work"}; !slices.Equal(got, want) {
+	if got, want := methodNames(employeePtrType), []string{"Birthday", "Greet", "Work"}; !slices.Equal(got, want) {
 		t.Fatalf("*Employee methods = %v, want %v", got, want)
 	}
 }

@@ -49,10 +49,6 @@ func main() {
 	fmt.Printf("Person  methods: %v\n", methodNames(valueType))
 	fmt.Printf("*Person methods: %v\n", methodNames(ptrType))
 
-	_, valueHasSetAge := valueType.MethodByName("SetAge")
-	_, ptrHasSetAge := ptrType.MethodByName("SetAge")
-	fmt.Printf("SetAge: Person=%v  *Person=%v (pointer receiver only)\n", valueHasSetAge, ptrHasSetAge) // false, true
-
 	fmt.Println("\n--- Promoted methods on embedded struct ---")
 	employeeType := reflect.TypeFor[Employee]()
 	employeePtrType := reflect.TypeFor[*Employee]()
