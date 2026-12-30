@@ -42,10 +42,12 @@ reflect.TypeFor[[]int]().Name()     // "" (unnamed)
 Embedded-method promotion, interface satisfaction, and `reflect.Type` method
 counts all follow from this rule.
 
-See [`pointer-receiver/`](./pointer-receiver) for a standalone example comparing
-the method sets of `Person` and `*Person`, including promoted methods and
-interface satisfaction. Its [README](./pointer-receiver/README.md) explains the
-wide blast radius of this one-character change (`p` → `p *Person`).
+See [`pointer-receiver/`](./pointer-receiver) for a standalone example using an
+all-pointer-receiver `Person` alongside this lesson's all-value-receiver
+`Person`, including promoted methods and interface satisfaction. Its
+[README](./pointer-receiver/README.md) explains the wide blast radius of this
+one-character change (`p` → `p *Person`) and why Go recommends keeping receiver
+types consistent.
 
 Run it with:
 

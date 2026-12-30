@@ -10,7 +10,7 @@ func TestValueAndPointerReceiverMethodSets(t *testing.T) {
 	valueType := reflect.TypeFor[Person]()
 	ptrType := reflect.TypeFor[*Person]()
 
-	if got, want := methodNames(valueType), []string{"Birthday", "Greet"}; !slices.Equal(got, want) {
+	if got, want := methodNames(valueType), []string{}; !slices.Equal(got, want) {
 		t.Fatalf("Person methods = %v, want %v", got, want)
 	}
 	if got, want := methodNames(ptrType), []string{"Birthday", "Greet", "SetAge"}; !slices.Equal(got, want) {
@@ -36,7 +36,7 @@ func TestPromotedMethodsOnEmbeddedStruct(t *testing.T) {
 	employeeType := reflect.TypeFor[Employee]()
 	employeePtrType := reflect.TypeFor[*Employee]()
 
-	if got, want := methodNames(employeeType), []string{"Birthday", "Greet", "Work"}; !slices.Equal(got, want) {
+	if got, want := methodNames(employeeType), []string{"Work"}; !slices.Equal(got, want) {
 		t.Fatalf("Employee methods = %v, want %v", got, want)
 	}
 	if got, want := methodNames(employeePtrType), []string{"Birthday", "Greet", "SetAge", "Work"}; !slices.Equal(got, want) {

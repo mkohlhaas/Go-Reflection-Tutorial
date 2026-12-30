@@ -22,6 +22,18 @@ mutation behavior.
 
 Everything below follows from this rule.
 
+## Keep receiver types consistent
+
+Go's style guidance is to avoid mixing value and pointer receivers on the same
+type: pick **all value receivers** or **all pointer receivers**. If any method
+needs to mutate the value, use pointer receivers for the whole type.
+
+- Lesson 3's main example uses an all-value-receiver `Person` (`Greet`,
+  `Birthday`).
+- This extra example uses an all-pointer-receiver `Person` (`Greet`, `Birthday`,
+  `SetAge`), so `Person` has no methods in its method set and `*Person` has all
+  three.
+
 ## What changes
 
 | Area | Value receiver | Pointer receiver |
@@ -55,11 +67,11 @@ That is why the change can look harmless in normal calls but show up in:
 
 The runnable example in this directory demonstrates:
 
-- `Person` has `Greet` and `Birthday`; `*Person` also has `SetAge`
+- `Person` has no methods; `*Person` has `Greet`, `Birthday`, and `SetAge`
 - `Person` does not implement `Ager`; `*Person` does
-- `Employee` embeds `Person` by value and promotes the value-receiver methods,
-  while `*Employee` also promotes `SetAge`
-- `Birthday()` does not mutate `p.Age`; `SetAge()` does
+- `Employee` embeds `Person` by value and promotes only its own `Work` method,
+  while `*Employee` promotes all three pointer-receiver methods too
+- `Birthday()` and `SetAge()` mutate the original `p.Age`
 
 Run it with:
 

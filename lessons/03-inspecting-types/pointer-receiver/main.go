@@ -21,11 +21,9 @@ type Person struct {
 	Age  int
 }
 
-// Value receivers: included in the method sets of both Person and *Person.
-func (p Person) Greet() string { return "Hi, I'm " + p.Name }
-func (p Person) Birthday()     { p.Age++ } // mutates the copy inside Birthday
-
-// Pointer receiver: included only in the method set of *Person.
+// Consistent pointer-receiver API: all methods belong only to *Person.
+func (p *Person) Greet() string  { return "Hi, I'm " + p.Name }
+func (p *Person) Birthday()      { p.Age++ } // pointer receiver: mutates the original
 func (p *Person) SetAge(age int) { p.Age = age }
 
 type Ager interface {
@@ -52,6 +50,7 @@ func main() {
 	ptrType := reflect.TypeFor[*Person]()
 
 	fmt.Println("--- Person vs *Person ---")
+	fmt.Println("All Person methods use pointer receivers")
 	fmt.Println("Core rule: value receiver -> T and *T; pointer receiver -> *T only")
 	fmt.Printf("Person  methods: %v\n", methodNames(valueType))
 	fmt.Printf("*Person methods: %v\n", methodNames(ptrType))
@@ -73,7 +72,7 @@ func main() {
 	fmt.Println("\n--- Receiver mutation behavior ---")
 	p := Person{Name: "Ada", Age: 30}
 	p.Birthday()
-	fmt.Printf("after Birthday(): Age=%d (value receiver mutated a copy)\n", p.Age)
-	p.SetAge(31)
-	fmt.Printf("after SetAge(31): Age=%d (pointer receiver mutated original)\n", p.Age)
+	fmt.Printf("after Birthday(): Age=%d (pointer receiver mutated original)\n", p.Age)
+	p.SetAge(32)
+	fmt.Printf("after SetAge(32): Age=%d (pointer receiver mutated original)\n", p.Age)
 }
