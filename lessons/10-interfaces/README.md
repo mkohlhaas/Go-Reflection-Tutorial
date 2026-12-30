@@ -39,12 +39,22 @@ v.Elem().Type()                                                   // *main.Perso
 reflect.TypeFor[*Person]().Implements(reflect.TypeFor[Greeter]()) // true
 ```
 
-> **Why `var g Greeter` matters:**
-> `reflect.ValueOf(&g).Elem()` yields `Kind == Interface` only when `g` has an **interface type**.
-> - `var g Greeter = ...` ✓ — `g` is interface type
-> - `g := Greeter(...)` ✓ — `g` is interface type
-> - `var g any = ...` ✓ — `g` is interface type
-> - `g := &Person{...}` ✗ — `g` is `*Person` (concrete); `ValueOf(&g).Elem()` gives `Kind == Ptr`
+// Explicit interface type
+var g Greeter = &Person{Name: "Ada"}
+
+// Type conversion (inferred)
+g := Greeter(&Person{Name: "Ada"})
+
+// Using any / interface{}
+var g any = &Person{Name: "Ada"}
+var g interface{} = &Person{Name: "Ada"}
+
+// What doesn't work:
+g := &Person{Name: "Ada"}  // g is *Person (concrete), not an interface
+reflect.ValueOf(&g).Elem() // Kind == Ptr (points to *Person), NOT Interface
+
+// The rule: reflect.ValueOf(&x).Elem() yields Kind == Interface iff x is an interface-typed variable.
+// The explicit var g Greeter is just one way to declare that.
 
 ## Gotchas — read carefully
 
