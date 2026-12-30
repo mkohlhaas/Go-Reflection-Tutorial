@@ -19,7 +19,7 @@ type Person struct {
 }
 
 func (p Person) Greet() string { return "Hi, I'm " + p.Name }
-func (p Person) Birthday()     { p.Age++ } // on purpose
+func (p Person) Birthday()     { p.Age++ } // value receiver: mutates only a copy
 
 type Employee struct {
 	Person
