@@ -70,8 +70,12 @@ help:
 	@echo "========================"
 	@echo ""
 	@echo "Per-lesson targets (run any lesson directly):"
-	@for n in $(LESSON_NAMES); do echo "  make run-$$n"; done
-	@echo "  make run-03-pointer-receiver   # Lesson 3 extra example"
+	@for n in $(LESSON_NAMES); do \
+		echo "  make run-$$n"; \
+		if [ "$$n" = "03-inspecting-types" ]; then \
+			echo "  make run-03-pointer-receiver   # Lesson 3 extra example"; \
+		fi; \
+	done
 	@echo ""
 	@echo "General targets:"
 	@echo "  make run-all      Run every lesson in order"
