@@ -9,15 +9,15 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 | [01](#lesson-01--foundations) | Foundations | 6 |
 | [02](#lesson-02--nil-interface-pitfalls) | Nil Interface Pitfalls | 7 |
 | [03](#lesson-03--inspecting-types) | Inspecting Types | 14 |
-| [04](#lesson-04--inspecting-values) | Inspecting Values | 13 |
-| [05](#lesson-05--structs-deep-dive) | Structs Deep Dive | 22 |
+| [04](#lesson-04--inspecting-values) | Inspecting Values | 12 |
+| [05](#lesson-05--structs-deep-dive) | Structs Deep Dive | 24 |
 | [06](#lesson-06--settability--addressability) | Settability & Addressability | 21 |
 | [07](#lesson-07--slices-arrays-and-maps) | Slices, Arrays, and Maps | 22 |
 | [08](#lesson-08--pointers) | Pointers | 19 |
 | [09](#lesson-09--functions-and-methods) | Functions and Methods | 20 |
-| [10](#lesson-10--interfaces) | Interfaces | 14 |
+| [10](#lesson-10--interfaces) | Interfaces | 13 |
 | [11](#lesson-11--channels) | Channels | 20 |
-| [12](#lesson-12--creating-types-at-runtime) | Creating Types at Runtime | 31 |
+| [12](#lesson-12--creating-types-at-runtime) | Creating Types at Runtime | 33 |
 | [13](#lesson-13--the-three-laws-of-reflection) | The Three Laws of Reflection | 14 |
 | [14](#lesson-14--performance--best-practices) | Performance & Best Practices | 10 |
 | [15](#lesson-15--real-world-examples) | Real-World Examples | 34 |
@@ -65,19 +65,18 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 | `Type.Comparable()` | Type inspection | Whether values of this type are comparable with `==` |
 | `Type.Implements(u)` | Type inspection | Whether this type implements interface `u` |
 | `Type.AssignableTo(u)` | Type inspection | Whether a value of this type is assignable to type `u` |
-| `Type.Elem()` | Type inspection | Returns the element type of a slice/array/chan/map/pointer/interface type |
 | `reflect.TypeOf(x any)` | Type creation | Extracts the dynamic `reflect.Type` from an `any` |
 | `reflect.TypeFor[T]()` | Type creation | Returns the `reflect.Type` for type parameter `T` directly (Go 1.22+) |
-| `reflect.ValueOf(x any)` | Value creation / allocation | Extracts `reflect.Value` from an `any` |
+| `Method.Name` | `reflect.Method` fields | Method name |
+| `Method.Type` | `reflect.Method` fields | Method signature as a `reflect.Type` |
 
 ## Lesson 04 — Inspecting Values
 
-**13 APIs**
+**12 APIs**
 
 | API | Category | What it does |
 |-----|----------|--------------|
 | `Type.AssignableTo(u)` | Type inspection | Whether a value of this type is assignable to type `u` |
-| `Type.Elem()` | Type inspection | Returns the element type of a slice/array/chan/map/pointer/interface type |
 | `reflect.TypeFor[T]()` | Type creation | Returns the `reflect.Type` for type parameter `T` directly (Go 1.22+) |
 | `Value.Kind()` | Value inspection | Returns the kind category |
 | `Value.Type()` | Value inspection | Returns the `reflect.Type` |
@@ -92,7 +91,7 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 
 ## Lesson 05 — Structs Deep Dive
 
-**22 APIs**
+**24 APIs**
 
 | API | Category | What it does |
 |-----|----------|--------------|
@@ -117,6 +116,8 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 | `StructField.Anonymous` | `reflect.StructField` fields | Whether it's an embedded field |
 | `StructField.Offset` | `reflect.StructField` fields | Byte offset within the struct |
 | `StructField.Index` | `reflect.StructField` fields | Field index path used with `FieldByIndex` |
+| `Method.Name` | `reflect.Method` fields | Method name |
+| `Method.Type` | `reflect.Method` fields | Method signature as a `reflect.Type` |
 | `StructTag.Get(key)` | `reflect.StructTag` methods | Extracts a tag key's value (e.g. `json:"name"`) |
 
 ## Lesson 06 — Settability & Addressability
@@ -231,12 +232,11 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 
 ## Lesson 10 — Interfaces
 
-**14 APIs**
+**13 APIs**
 
 | API | Category | What it does |
 |-----|----------|--------------|
 | `Type.Implements(u)` | Type inspection | Whether this type implements interface `u` |
-| `Type.Elem()` | Type inspection | Returns the element type of a slice/array/chan/map/pointer/interface type |
 | `reflect.TypeOf(x any)` | Type creation | Extracts the dynamic `reflect.Type` from an `any` |
 | `reflect.TypeFor[T]()` | Type creation | Returns the `reflect.Type` for type parameter `T` directly (Go 1.22+) |
 | `Value.Kind()` | Value inspection | Returns the kind category |
@@ -279,7 +279,7 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 
 ## Lesson 12 — Creating Types at Runtime
 
-**31 APIs**
+**33 APIs**
 
 | API | Category | What it does |
 |-----|----------|--------------|
@@ -310,9 +310,11 @@ A lesson-ordered companion to [REFLECT_API.md](./REFLECT_API.md): every `reflect
 | `reflect.MakeMap(t)` | Value creation / allocation | Creates a map value of type `t` |
 | `Value.Call(args)` | Function / method invocation | Calls a function/method with `[]reflect.Value` args |
 | `reflect.MakeFunc(typ, fn)` | Function / method invocation | Creates a function value at runtime |
+| `StructField.Name` | `reflect.StructField` fields | Field name |
 | `StructField.Type` | `reflect.StructField` fields | Field's `reflect.Type` |
 | `StructField.Tag` | `reflect.StructField` fields | Field's `reflect.StructTag` |
 | `StructField.PkgPath` | `reflect.StructField` fields | Empty = exported, non-empty = unexported |
+| `StructField.Anonymous` | `reflect.StructField` fields | Whether it's an embedded field |
 | `StructTag.Get(key)` | `reflect.StructTag` methods | Extracts a tag key's value (e.g. `json:"name"`) |
 
 ## Lesson 13 — The Three Laws of Reflection

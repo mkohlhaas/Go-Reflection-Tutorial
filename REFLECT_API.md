@@ -21,7 +21,7 @@ See [REFLECT_API_BY_LESSON.md](./REFLECT_API_BY_LESSON.md) for the same API refe
 | `Type.NumField()` | 05, 15 | Count of struct fields |
 | `Type.Field(i)` | 05, 15 | Returns the i-th struct field as `reflect.StructField` |
 | `Type.FieldByName(name)` | 05, 12, 15 | Looks up a struct field by name |
-| `Type.Elem()` | 03, 04, 10, 15 | Returns the element type of a slice/array/chan/map/pointer/interface type |
+| `Type.Elem()` | 15 | Returns the element type of a slice/array/chan/map/pointer/interface type |
 | `Type.NumIn()` | 09, 15 | Count of function parameters (a variadic parameter counts once) |
 | `Type.NumOut()` | 09 | Count of function results |
 | `Type.In(i)` | 09, 15 | Returns the type of the i-th function parameter |
@@ -87,7 +87,7 @@ See [REFLECT_API_BY_LESSON.md](./REFLECT_API_BY_LESSON.md) for the same API refe
 
 | Function | Lesson | What it does |
 |----------|--------|--------------|
-| `reflect.ValueOf(x any)` | 01–15 | Extracts `reflect.Value` from an `any` |
+| `reflect.ValueOf(x any)` | 01, 02, 04–15 | Extracts `reflect.Value` from an `any` |
 | `reflect.Zero(t)` | 04, 12, 15 | Returns the zero value of type `t` |
 | `reflect.New(t)` | 07, 08, 12 | Allocates a zero value, returns `*t` as `reflect.Value` |
 | `reflect.MakeSlice(t, len, cap)` | 06, 07, 12 | Creates a slice value of type `t` |
@@ -139,13 +139,20 @@ See [REFLECT_API_BY_LESSON.md](./REFLECT_API_BY_LESSON.md) for the same API refe
 
 | Field | Lesson | What it does |
 |-------|--------|--------------|
-| `StructField.Name` | 05, 15 | Field name |
+| `StructField.Name` | 05, 12, 15 | Field name |
 | `StructField.Type` | 05, 12, 15 | Field's `reflect.Type` |
 | `StructField.Tag` | 05, 12, 15 | Field's `reflect.StructTag` |
 | `StructField.PkgPath` | 05, 12, 15 | Empty = exported, non-empty = unexported |
-| `StructField.Anonymous` | 05 | Whether it's an embedded field |
+| `StructField.Anonymous` | 05, 12 | Whether it's an embedded field |
 | `StructField.Offset` | 05 | Byte offset within the struct |
 | `StructField.Index` | 05 | Field index path used with `FieldByIndex` |
+
+## `reflect.Method` fields
+
+| Field | Lesson | What it does |
+|-------|--------|--------------|
+| `Method.Name` | 03, 05 | Method name |
+| `Method.Type` | 03, 05 | Method signature as a `reflect.Type` |
 
 ## `reflect.StructTag` methods
 
@@ -155,4 +162,4 @@ See [REFLECT_API_BY_LESSON.md](./REFLECT_API_BY_LESSON.md) for the same API refe
 
 ---
 
-**Total:** 78 distinct `reflect` functions and methods used across the 15 lessons.
+**Total:** 79 distinct `reflect` functions and methods used across the 15 lessons.
