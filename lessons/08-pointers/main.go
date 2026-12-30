@@ -28,20 +28,20 @@ func main() {
 
 	// Allocate an *int (pointer to zero int)
 	pi := reflect.New(reflect.TypeFor[int]())
-	fmt.Printf("pi.Type() = %v\n", pi.Type())               // *int
-	fmt.Printf("pi.Kind()   = %v\n", pi.Kind())             // Ptr
-	fmt.Printf("pi.IsNil()  = %v\n", pi.IsNil())            // false
-	fmt.Printf("pi.Elem()   = %v\n", pi.Elem().Interface()) // 0 (zero int)
+	fmt.Printf("pi.Type() = %v\n", pi.Type())             // *int
+	fmt.Printf("pi.Kind() = %v\n", pi.Kind())             // ptr
+	fmt.Printf("pi.IsNil()= %v\n", pi.IsNil())            // false
+	fmt.Printf("pi.Elem() = %v\n", pi.Elem().Interface()) // 0 (zero int)
 
 	// Set through the pointer
 	pi.Elem().SetInt(42)
-	fmt.Printf("After SetInt: pi.Elem() = %v\n", pi.Elem().Interface())
+	fmt.Printf("After SetInt: pi.Elem() = %v\n", pi.Elem().Interface()) // 42
 
 	// Allocate a *Config
 	pc := reflect.New(reflect.TypeFor[Config]())
 	pc.Elem().FieldByName("Host").SetString("example.com")
 	pc.Elem().FieldByName("Port").SetInt(443)
-	fmt.Printf("Allocated Config: %+v\n", pc.Elem().Interface())
+	fmt.Printf("Allocated Config: %+v\n", pc.Elem().Interface()) // {Host:example.com Port:443}
 
 	// ------------------------------------------------------------------
 	// 2. Elem() — dereference a pointer Value
@@ -49,12 +49,12 @@ func main() {
 	fmt.Println("\n--- Elem() ---")
 	n := 7
 	vp := reflect.ValueOf(&n)
-	fmt.Printf("vp.Kind()   = %v (Ptr)\n", vp.Kind())
-	fmt.Printf("vp.Elem().Kind() = %v (Int)\n", vp.Elem().Kind())
-	fmt.Printf("vp.Elem().Interface() = %d\n", vp.Elem().Interface())
+	fmt.Printf("vp.Kind()   = %v\n", vp.Kind())                       // ptr
+	fmt.Printf("vp.Elem().Kind() = %v\n", vp.Elem().Kind())           // int
+	fmt.Printf("vp.Elem().Interface() = %d\n", vp.Elem().Interface()) // 7
 
 	// Elem() on a non-pointer panics:
-	// reflect.ValueOf(7).Elem() // PANIC
+	// reflect.ValueOf(7).Elem() // ⚠️ panics
 
 	// ------------------------------------------------------------------
 	// 3. Nil pointers
@@ -62,27 +62,29 @@ func main() {
 	fmt.Println("\n--- Nil pointers ---")
 	var nilPtr *int = nil
 	vNil := reflect.ValueOf(nilPtr)
-	fmt.Printf("nil *int: IsNil=%v\n", vNil.IsNil())
+	fmt.Printf("nil *int: IsNil=%v\n", vNil.IsNil()) // true
 
 	var nilCfg *Config = nil
 	vNilCfg := reflect.ValueOf(nilCfg)
-	fmt.Printf("nil *Config: IsNil=%v\n", vNilCfg.IsNil())
+	fmt.Printf("nil *Config: IsNil=%v\n", vNilCfg.IsNil()) // true
 
 	// Elem() on a nil pointer returns an invalid zero Value (it does not panic):
 	eNil := vNil.Elem()
-	fmt.Printf("nil *int Elem(): IsValid=%v Kind=%v\n", eNil.IsValid(), eNil.Kind())
+	fmt.Printf("nil *int Elem(): IsValid=%v Kind=%v\n", eNil.IsValid(), eNil.Kind()) // false, invalid
 
 	// ------------------------------------------------------------------
 	// 4. Addr() — get a pointer to an addressable value
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Addr() ---")
 	s := Config{Host: "localhost", Port: 8080}
-	vs := reflect.ValueOf(&s).Elem()                // addressable struct value
-	fmt.Printf("vs.CanAddr() = %v\n", vs.CanAddr()) // true
+	fmt.Printf("%v\n", reflect.ValueOf(&s).Type())        // *main.Config
+	fmt.Printf("%v\n", reflect.ValueOf(&s).Elem().Type()) // main.Config
+	vs := reflect.ValueOf(&s).Elem()                      // addressable struct value
+	fmt.Printf("vs.CanAddr() = %v\n", vs.CanAddr())       // true
 
-	addr := vs.Addr()                             // reflect.Value of *Config
-	fmt.Printf("addr.Type() = %v\n", addr.Type()) // *Config
-	fmt.Printf("addr.Elem().FieldByName(\"Host\") = %q\n", addr.Elem().FieldByName("Host").Interface())
+	addr := vs.Addr()                                                                                   // reflect.Value of *Config
+	fmt.Printf("addr.Type() = %v\n", addr.Type())                                                       // *main.Config
+	fmt.Printf("addr.Elem().FieldByName(\"Host\") = %q\n", addr.Elem().FieldByName("Host").Interface()) // "localhost"
 
 	// ------------------------------------------------------------------
 	// 5. UnsafePointer (advanced — use with care)
@@ -91,22 +93,22 @@ func main() {
 	// .Pointer() returns the address as a uintptr. .UnsafePointer() returns unsafe.Pointer.
 	// These let you do pointer arithmetic / interop with C, but break type safety.
 	// Generally avoid unless you need unsafe.
-	up := vp.Pointer() // uintptr
-	fmt.Printf("vp.Pointer() = %#x (uintptr)\n", up)
+	up := vp.Pointer()                               // uintptr (not a reflect.Type!)
+	fmt.Printf("vp.Pointer() = %#x (uintptr)\n", up) // 0x21d73d682140 (uintptr)
 
 	// Demonstrate that Pointer() gives the underlying address
-	var a int = 123
+	a := 123
 	va := reflect.ValueOf(&a)
-	fmt.Printf("a = %d, address = %#x\n", a, va.Pointer())
+	fmt.Printf("a = %d, address = %#x\n", a, va.Pointer()) // a = 123, address = 0x21d73d682158
 
 	// ------------------------------------------------------------------
 	// 6. Pointer to pointer
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Pointer to pointer ---")
-	pp := reflect.New(reflect.PointerTo(reflect.TypeFor[int]())) // **int
-	pp.Elem().Set(reflect.New(reflect.TypeFor[int]()))           // set *int inside to a new *int
-	pp.Elem().Elem().SetInt(99)                                  // **int -> *int -> int = 99
-	fmt.Printf("pp.Elem().Elem().Interface() = %v\n", pp.Elem().Elem().Interface())
+	pp := reflect.New(reflect.PointerTo(reflect.TypeFor[int]()))                    // **int
+	pp.Elem().Set(reflect.New(reflect.TypeFor[int]()))                              // set *int inside to a new *int
+	pp.Elem().Elem().SetInt(99)                                                     // **int -> *int -> int = 99
+	fmt.Printf("pp.Elem().Elem().Interface() = %v\n", pp.Elem().Elem().Interface()) // 99
 
 	// ------------------------------------------------------------------
 	// 7. Common pattern: modify via pointer receiver
@@ -116,6 +118,5 @@ func main() {
 	vc := reflect.ValueOf(&c)
 	vc.Elem().FieldByName("Host").SetString("updated")
 	vc.Elem().FieldByName("Port").SetInt(9000)
-	fmt.Printf("c = %+v\n", c)
-
+	fmt.Printf("c = %+v\n", c) // {Host:updated Port:9000}
 }
