@@ -34,8 +34,8 @@ type Person struct{ Name string }
 func (p *Person) Greet() string { return "Hi, " + p.Name }
 
 var g Greeter = &Person{Name: "Ada"}
-v := reflect.ValueOf(&g).Elem() // Kind == Interface
-v.Elem().Type()                 // *main.Person
+v := reflect.ValueOf(&g).Elem()                                   // Kind == Interface
+v.Elem().Type()                                                   // *main.Person
 reflect.TypeFor[*Person]().Implements(reflect.TypeFor[Greeter]()) // true
 ```
 
