@@ -7,7 +7,7 @@
 - Unwrapping an interface: `reflect.ValueOf(&iface).Elem()` gives a `reflect.Value` whose `Kind` is `Interface`; `.Elem()` again unwraps it to the concrete value
 - `reflect.ValueOf` always unwraps one layer of interface — you cannot get `Kind == Interface` from `reflect.ValueOf(x)` directly
 - `reflect.TypeOf` returns the concrete type behind an interface
-- Nil interface edge cases:
+- Nil interface edge cases (see [Lesson 2](../02-nil-pitfalls/README.md) for the full treatment):
   - An **untyped nil** ("truly nil") `any` → `reflect.ValueOf` returns an invalid `Value`, and `TypeOf` is `nil`
   - A typed nil pointer in an interface → `ValueOf` is valid with `Kind == Ptr` and `IsNil() == true`; `TypeOf` returns the concrete pointer type
   - For an interface `Value` from `ValueOf(&typedNil).Elem()`: the interface itself is not nil (`IsNil() == false`), while `.Elem().IsNil()` is `true`
@@ -40,6 +40,8 @@ reflect.TypeFor[*Person]().Implements(reflect.TypeFor[Greeter]()) // true
 ```
 
 ## Gotchas — read carefully
+
+> **Note:** The typed vs untyped nil distinction is covered in depth in [Lesson 2](../02-nil-pitfalls/README.md). This section focuses on the interface-specific reflection behavior.
 
 ### The untyped nil ("truly nil") interface vs typed nil
 
