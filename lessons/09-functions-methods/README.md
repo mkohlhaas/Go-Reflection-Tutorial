@@ -17,13 +17,60 @@
 
 ## When to use this
 
-Call directly when the function and argument types are known at compile time (`add(3, 4)`). Reflection helps when they aren't:
+Call directly when the function and argument types are known at compile time (`add(3, 4)`). Reflection helps when they aren't.
 
-- **Registry/plugin dispatch** — functions stored as `any` in a map and selected at runtime
-- **Method invocation by name** — calling a method discovered via `MethodByName`, such as in an RPC or framework handler
-- **Adapters over unknown signatures** — helpers like `Invoke(fn any, args ...any)` receiving functions and values parsed from JSON, CLI flags, or config
+### Registry/plugin dispatch
 
-In those cases the concrete function and argument types are not statically known, so `ValueOf(...).Call(...)` is required. The local function literal used in this lesson's example is just a simple way to demonstrate the mechanics.
+Functions are stored as `any` in a map and selected at runtime:
+
+```go
+handlers := map[string]any{
+    "add": func(a, b int) int { return a + b },
+}
+
+fn := handlers[name]        // only known as any
+args := []any{3, 4}         // e.g. parsed from JSON, CLI flags, or config
+result := Invoke(fn, args...) // 7 when name == "add"
+```
+
+### Method invocation by name
+
+A method is discovered with `MethodByName` and called with runtime arguments:
+
+```go
+type Service struct{}
+
+func (Service) Add(a, b int) int { return a + b }
+
+func dispatch(service any, method string, args ...any) any {
+    v := reflect.ValueOf(service)
+    m := v.MethodByName(method)
+    if !m.IsValid() {
+        panic("unknown method: " + method)
+    }
+
+    reflectArgs := make([]reflect.Value, len(args))
+    for i, arg := range args {
+        reflectArgs[i] = reflect.ValueOf(arg)
+    }
+    return m.Call(reflectArgs)[0].Interface()
+}
+
+// dispatch(Service{}, "Add", 3, 4) == 7
+```
+
+### Adapters over unknown signatures
+
+Helpers like `Invoke(fn any, args ...any)` receive arbitrary functions and values whose types are only known at runtime:
+
+```go
+var fn any = func(a, b int) int { return a + b }
+args := []any{3, 4}
+
+result := Invoke(fn, args...) // 7
+```
+
+In all these cases the concrete function and argument types are not statically known, so `ValueOf(...).Call(...)` is required. The local function literal used in this lesson's Example is just a simple way to demonstrate the mechanics.
 
 ## Gotchas
 
