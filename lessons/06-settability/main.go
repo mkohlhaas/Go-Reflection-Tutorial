@@ -34,19 +34,19 @@ func main() {
 	n := 42
 	v := reflect.ValueOf(n)
 	fmt.Printf("v.CanSet() = %v\n", v.CanSet()) // false
-	// v.SetInt(100) // PANIC: reflect: reflect.Value.SetInt on unaddressable value
+	// v.SetInt(100) // ⚠️ PANIC: reflect: reflect.Value.SetInt on unaddressable value
 
 	// ------------------------------------------------------------------
 	// 2. The correct way: pointer + Elem()
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- 2. Pointer + Elem() ---")
 	vp := reflect.ValueOf(&n)                     // pointer to n
-	fmt.Printf("vp.Kind() = %v\n", vp.Kind())     // Ptr
+	fmt.Printf("vp.Kind() = %v\n", vp.Kind())     // ptr
 	fmt.Printf("vp.CanSet() = %v\n", vp.CanSet()) // false (pointer itself isn't settable here)
 
 	elem := vp.Elem()                                 // dereference: now we refer to n itself
-	fmt.Printf("elem.Kind() = %v\n", elem.Kind())     // Int
-	fmt.Printf("elem.CanSet() = %v\n", elem.CanSet()) // TRUE
+	fmt.Printf("elem.Kind() = %v\n", elem.Kind())     // int
+	fmt.Printf("elem.CanSet() = %v\n", elem.CanSet()) // true
 
 	elem.SetInt(100)
 	fmt.Printf("n after SetInt = %d\n", n) // 100
@@ -82,7 +82,7 @@ func main() {
 	mp := map[string]int{"a": 1}
 	vmp := reflect.ValueOf(&mp).Elem() // addressable map Value
 	vMapElem := vmp.MapIndex(reflect.ValueOf("a"))
-	fmt.Printf("map[\"a\"] via MapIndex: CanSet=%v  CanAddr=%v (use SetMapIndex to mutate)\n", vMapElem.CanSet(), vMapElem.CanAddr())
+	fmt.Printf("map[\"a\"] via MapIndex: CanSet=%v  CanAddr=%v (use SetMapIndex to mutate)\n", vMapElem.CanSet(), vMapElem.CanAddr()) // false, false
 	vmp.SetMapIndex(reflect.ValueOf("a"), reflect.ValueOf(42))
 	fmt.Printf("mp after SetMapIndex = %v\n", mp) // map[a:42]
 
@@ -93,17 +93,17 @@ func main() {
 	pi := 3.14
 	vpi := reflect.ValueOf(&pi).Elem()
 	vpi.SetFloat(2.718)
-	fmt.Printf("pi = %v\n", pi)
+	fmt.Printf("pi = %v\n", pi) // 2.718
 
 	ps := "old"
 	vps := reflect.ValueOf(&ps).Elem()
 	vps.SetString("new")
-	fmt.Printf("s = %q\n", ps)
+	fmt.Printf("s = %q\n", ps) // "new"
 
 	pb := false
 	vpb := reflect.ValueOf(&pb).Elem()
 	vpb.SetBool(true)
-	fmt.Printf("b = %v\n", pb)
+	fmt.Printf("b = %v\n", pb) // true
 
 	// ------------------------------------------------------------------
 	// 5. Set() — generic setter (must match types exactly)
@@ -113,10 +113,10 @@ func main() {
 	vx := reflect.ValueOf(&x).Elem()
 	newVal := reflect.ValueOf(99)
 	vx.Set(newVal)
-	fmt.Printf("x = %d\n", x)
+	fmt.Printf("x = %d\n", x) // 99
 
 	// Type mismatch panics:
-	// vx.Set(reflect.ValueOf("not an int")) // PANIC
+	// vx.Set(reflect.ValueOf("not an int")) // ⚠️ panics
 
 	// ------------------------------------------------------------------
 	// 6. Settable chain requirement (the "parent must be settable" rule)
@@ -133,7 +133,7 @@ func main() {
 	vInner := vOut.Elem().FieldByName("Inner") // settable (parent is settable)
 	vHost3 := vInner.FieldByName("Host")       // settable (parent Inner is settable)
 	vHost3.SetString("new-host")
-	fmt.Printf("out.Inner.Host = %q\n", out.Inner.Host)
+	fmt.Printf("out.Inner.Host = %q\n", out.Inner.Host) // "new-host"
 
 	// Path 2: value (not pointer) -> Field is NOT settable
 	out2 := Outer{Inner: Config{Host: "old"}}
@@ -149,9 +149,9 @@ func main() {
 	fmt.Println("\n--- 7. CanAddr ---")
 	y := 7
 	vy := reflect.ValueOf(&y).Elem()
-	fmt.Printf("vy.CanAddr() = %v\n", vy.CanAddr()) // true
-	ptrToY := vy.Addr()                             // reflect.Value of *int
-	fmt.Printf("ptrToY.Type() = %v\n", ptrToY.Type())
+	fmt.Printf("vy.CanAddr() = %v\n", vy.CanAddr())   // true
+	ptrToY := vy.Addr()                               // reflect.Value of *int
+	fmt.Printf("ptrToY.Type() = %v\n", ptrToY.Type()) // *int
 
 	// ------------------------------------------------------------------
 	// 8. Common pitfall: setting a local copy
@@ -162,8 +162,7 @@ func main() {
 	func(cfg Config) {
 		vc := reflect.ValueOf(&cfg).Elem()
 		vc.FieldByName("Host").SetString("copy-only")
-		fmt.Printf("  inside func: %q\n", cfg.Host)
+		fmt.Printf("  inside func: %q\n", cfg.Host) // "copy-only"
 	}(c)
 	fmt.Printf("  after func:  %q\n", c.Host) // still "orig"
-
 }

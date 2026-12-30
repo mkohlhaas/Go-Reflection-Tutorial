@@ -6,12 +6,12 @@
 
 - **Settability**: `CanSet()` reports whether a `reflect.Value` can be modified
 - **Addressability**: a value is addressable if you can take its address (`&x`)
+- **The golden rule**: to modify a value, pass a pointer — `reflect.ValueOf(&x).Elem()`
+- **Common pitfall**: value receivers work on copies, not the original
 - Settable values must be addressable; map elements are neither addressable nor settable — use `SetMapIndex` to mutate maps
-- The golden rule: to modify a value, pass a pointer — `reflect.ValueOf(&x).Elem()`
 - `SetX` methods: `SetInt`, `SetString`, `SetBool`, `SetFloat`, `SetBytes`, generic `Set()`
 - The settability chain: every step to a nested field must be settable
 - `CanAddr()` — whether you can take the address of a value
-- Common pitfall: value receivers work on copies, not the original
 
 ## Key takeaway
 
