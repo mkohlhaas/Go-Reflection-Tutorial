@@ -2,6 +2,8 @@
 
 A complete list of every `reflect` function and method used across the 15 lessons (including lesson tests), organized by category.
 
+See [REFLECT_API_BY_LESSON.md](./REFLECT_API_BY_LESSON.md) for the same API reference ordered by lesson.
+
 ## Type inspection — `reflect.Type` methods
 
 | Method | Lesson | What it does |
