@@ -32,6 +32,13 @@ Every interface value in Go is two words (two pointers):
 └──────────────────┴──────────────────┘
 ```
 
+```
++-----------------+-----------------+
+|   Type slot     |   Value slot    |
+|   (*_type)      | (unsafe.Pointer)|
++-----------------+-----------------+
+```
+
 | Scenario | Type slot | Value slot | `i == nil` |
 |----------|-----------|------------|------------|
 | `var i any = nil` | `nil` | `nil` | **true** |

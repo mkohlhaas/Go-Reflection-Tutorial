@@ -53,34 +53,28 @@ An interface holds **both a type and a value**. An interface holding a `nil` poi
 
 **Untyped nil** — `var i any = nil`
 
-```mermaid
-flowchart TB
-    UI["interface i"]
-    UT["Type: nil"]
-    UV["Value: nil"]
-    URC["i == nil → true"]
-    UI --> UT & UV
-    UI -.-> URC
-
-    classDef default fill:#e1f5fe,stroke:#01579b,stroke-width:2px
-    classDef result fill:#ffebee,stroke:#b71c1c,stroke-width:2px
-    class URC result
+```
+┌─────────────────────────────────────────┐
+│ interface i                             │
+├──────────────────┬──────────────────────┤
+│ Type: nil        │ Value: nil           │
+└──────────────────┴──────────────────────┘
+        │
+        ▼
+   i == nil → true
 ```
 
 **Typed nil** — `var p *int = nil; var i any = p`
 
-```mermaid
-flowchart TB
-    TI["interface i"]
-    TT["Type: *int"]
-    TV["Value: nil"]
-    TRC["i == nil → false!"]
-    TI --> TT & TV
-    TI -.-> TRC
-
-    classDef default fill:#fff3e0,stroke:#e65100,stroke-width:2px
-    classDef result fill:#ffebee,stroke:#b71c1c,stroke-width:2px
-    class TRC result
+```
+┌─────────────────────────────────────────┐
+│ interface i                             │
+├──────────────────┬──────────────────────┤
+│ Type: *int       │ Value: nil           │
+└──────────────────┴──────────────────────┘
+        │
+        ▼
+   i == nil → false!
 ```
 
 Because `reflect.ValueOf(x)` boxes `x` into an `any` first, these cases behave very differently:
