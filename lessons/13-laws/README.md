@@ -24,6 +24,13 @@ Plus a reusable `SetFieldByName(obj, name, value)` helper that enforces all thre
 
 These three laws are the complete mental model for reflection. If a reflection operation panics, it's almost always a violation of one of them.
 
+> **Note:** The mechanics behind these laws were introduced in earlier lessons:
+> - **Law 1** (interface → reflection → interface): [Lesson 4](../04-inspecting-values/README.md) (`ValueOf`/`TypeOf`, `.Interface()`), [Lesson 10](../10-interfaces/README.md) (interface unwrapping)
+> - **Law 2** (settability required): [Lesson 6](../06-settability/README.md) (entire lesson on settability)
+> - **Law 3** (exported field + settable parent): [Lesson 6](../06-settability/README.md) (settability chain, exported fields)
+> 
+> This lesson synthesizes them into the canonical "Three Laws" framework from the Go blog post and provides a reusable `SetFieldByName` helper.
+
 ## When to use this
 
 The laws matter whenever you write or debug reflective code:
