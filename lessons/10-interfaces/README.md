@@ -23,20 +23,12 @@ Interfaces are the trickiest part of reflection. Remember: `reflect.ValueOf` unw
 
 Every interface value in Go is two words (two pointers):
 
-```
-┌─────────────────────────────────────┐
-│ interface value (2 words)           │
-├──────────────────┬──────────────────┤
-│ Type slot        │ Value slot       │
-│ (*_type)         │ (unsafe.Pointer) │
-└──────────────────┴──────────────────┘
-```
-
-```
-+-----------------+-----------------+
-|   Type slot     |   Value slot    |
-|   (*_type)      | (unsafe.Pointer)|
-+-----------------+-----------------+
+```mermaid
+flowchart LR
+    subgraph IFACE["interface value (2 words)"]
+        TS["Type slot\n(*_type)"]
+        VS["Value slot\n(unsafe.Pointer)"]
+    end
 ```
 
 | Scenario | Type slot | Value slot | `i == nil` |
