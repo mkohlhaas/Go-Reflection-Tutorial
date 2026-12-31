@@ -35,6 +35,26 @@ cases := []reflect.SelectCase{
 chosen, got, ok := reflect.Select(cases) // 0, "hello", true
 ```
 
+The standard, idiomatic Go equivalent:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	ch := make(chan string, 1)
+	ch <- "hello"
+
+	select {
+	case got, ok := <-ch:
+		fmt.Println(0, got, ok) // 0 hello true
+	default:
+		fmt.Println(1, "", false)
+	}
+}
+```
+
 ## Gotchas
 
 - `Recv()` blocks if the channel is empty — use `TryRecv()` for non-blocking receives
