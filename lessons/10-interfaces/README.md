@@ -41,7 +41,7 @@ flowchart LR
 **`i == nil` is true only when BOTH slots are nil.** A typed nil has a populated type slot — it's not nil.
 
 This model explains everything:
-- `reflect.ValueOf(x)` unwraps → you see the **value slot** content
+- `reflect.ValueOf(x)` where `x` is an interface variable → unwraps, you see the **value slot** content
 - `reflect.ValueOf(&iface).Elem()` → you see the **interface itself** (both slots)
 - `.IsNil()` on interface `Value` → checks if **type slot** is nil
 - `.Elem().IsNil()` → checks if **value slot** is nil (for pointers)
