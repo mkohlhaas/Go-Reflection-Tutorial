@@ -42,9 +42,9 @@ flowchart LR
 
 This model explains everything:
 - `reflect.ValueOf(x)` where `x` is an interface variable → unwraps, you see the **value slot** content
-- `reflect.ValueOf(&x).Elem()` → you see the **interface itself** (both slots)
-- `.IsNil()` on interface `Value` → checks if **type slot** is nil
-- `.Elem().IsNil()` → checks if **value slot** is nil (for pointers)
+- `reflect.ValueOf(&x).Elem()` → gives a `reflect.Value` of `Kind == Interface` (the interface itself, both slots)
+- `.IsNil()` on that interface `Value` → checks if **type slot** is nil
+- `.Elem().IsNil()` on that interface `Value` → checks if **value slot** is nil (for pointers)
 
 ## `reflect.ValueOf` unwraps to the concrete value
 
