@@ -145,6 +145,19 @@ v := reflect.ValueOf(&s).Elem()  // Kind == Interface
 
 Now you have a `reflect.Value` representing the **interface value itself** — you can call `.Elem()` on it again to get the concrete value, check `.IsNil()`, etc.
 
+### What actually gets passed to `any` — the key insight
+
+When you call `reflect.ValueOf(x)`, the argument `x` is first assigned to an `any` parameter. **Assignment to an interface copies the (type, value) pair** — it never "boxes an interface inside an interface."
+
+| Your expression | Static type | What gets passed to `any` | `ValueOf` sees |
+|-----------------|-------------|---------------------------|----------------|
+| `r` | `io.Reader` | `(*os.File, 0x1234...)` | `*os.File` |
+| `&r` | `*io.Reader` | `(*io.Reader, &r)` | pointer to interface → `.Elem()` = `io.Reader` |
+
+The "interface type" (`io.Reader`) exists **only in the static type of your variable**. At runtime, `r` *is* the pair `(*os.File, 0x1234...)`. Assigning it to `any` copies that pair — there's no inner box to preserve.
+
+This is why `ValueOf(&r).Elem()` works: `&r` is a pointer to the *interface variable itself*. When passed to `any`, you get an `interface{}` containing `*io.Reader` (a pointer-to-interface). `.Elem()` dereferences to the interface value, which now has `Kind() == Interface` and `Type() == io.Reader`.
+
 ### `reflect.ValueOf(&s)` is a pointer to the interface variable
 
 ```go
