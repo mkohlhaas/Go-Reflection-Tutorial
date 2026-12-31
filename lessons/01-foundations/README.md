@@ -18,6 +18,8 @@ Go is statically typed, but an `any` (aka `interface{}`) value can hold any conc
 
 Reflection always starts from an `any`. `reflect.TypeOf` and `reflect.ValueOf` are the entry points that extract what's inside.
 
+> **Reflection happens at runtime.** Unlike generics (resolved at compile time) or type switches (checked at compile time), the `reflect` package inspects and manipulates values **while the program is running**. You give it an `any`, and it tells you the concrete `Type` and `Kind` that exist in memory at that moment.
+
 ## When to use `any` vs `interface{}`
 
 In modern Go (1.18+), `any` is just an alias for `interface{}`. Use `any` when you mean the empty interface. Keep `interface{}` when talking about interface types in general (e.g. `io.Reader`, `error`).
