@@ -7,7 +7,6 @@
 #
 # General targets:
 #   make run-all      Run every lesson in order
-#   make test         Run go test across all lessons
 #   make vet          Run go vet across all lessons
 #   make build        Build (compile-check) all lessons
 #   make fmt          Format all Go files with gofmt
@@ -18,7 +17,7 @@ LESSON_DIRS := $(wildcard lessons/*/)
 LESSON_NAMES := $(patsubst lessons/%,%,$(LESSON_DIRS))
 LESSON_NAMES := $(patsubst %/,%,$(LESSON_NAMES))
 
-.PHONY: all run-all test vet build fmt clean help $(foreach name,$(LESSON_NAMES),run-$(name))
+.PHONY: all run-all vet build fmt clean help $(foreach name,$(LESSON_NAMES),run-$(name))
 
 all: help
 
@@ -48,9 +47,6 @@ run-all:
 	@echo ""
 	@echo "All lessons passed."
 
-test:
-	go test ./...
-
 vet:
 	go vet ./...
 
@@ -79,7 +75,6 @@ help:
 	@echo ""
 	@echo "General targets:"
 	@echo "  make run-all      Run every lesson in order"
-	@echo "  make test         Run go test across all lessons"
 	@echo "  make vet          Run go vet across all lessons"
 	@echo "  make build        Compile-check all lessons"
 	@echo "  make fmt          Format all Go files with gofmt"
