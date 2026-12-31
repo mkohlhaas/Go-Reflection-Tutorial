@@ -51,7 +51,7 @@ func Marshal(v any) (string, error) {
 			continue
 		}
 		// Handle "json:\"name,omitempty\"" -> name
-		name := strings.Split(tag, ",")[0]
+		name, _, _ := strings.Cut(tag, ",")
 		fv := rv.Field(i)
 		if !fv.CanInterface() {
 			continue
@@ -94,7 +94,7 @@ func (s Service) Update(name string, age int) string {
 	return fmt.Sprintf("updated %s (%d)", name, age)
 }
 
-// Pointer-receiver method: only visible when obj is passed as *Service.
+// Version is a pointer-receiver method: only visible when obj is passed as *Service.
 func (s *Service) Version() string { return "v1" }
 
 // CallMethodByName looks up a method on obj by name and calls it with args.
@@ -338,8 +338,6 @@ func main() {
 	}
 	m, err := StructToMap(person)
 	fmt.Printf("StructToMap (err=%v): %+v\n", err, m)
-
-	fmt.Println("\nAll real-world examples complete.")
 }
 
 func showCall(label string, res []reflect.Value, err error) {
