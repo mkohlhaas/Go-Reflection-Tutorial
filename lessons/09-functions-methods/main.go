@@ -73,6 +73,52 @@ func main() {
 	fmt.Printf("Sum(1,2,3,4,5) = %v\n", results2[0].Interface()) // 15
 
 	// ------------------------------------------------------------------
+	// 3b. Mixed normal + variadic parameters
+	// ------------------------------------------------------------------
+	fmt.Println("\n--- Mixed normal + variadic parameters ---")
+	// sumWithPrefix has a normal param (prefix string) + variadic (numbers ...int)
+	sumWithPrefix := func(prefix string, numbers ...int) {
+		total := 0
+		for _, n := range numbers {
+			total += n
+		}
+		fmt.Printf("%s: %d\n", prefix, total)
+	}
+
+	vmixed := reflect.ValueOf(sumWithPrefix)
+	vmixedType := vmixed.Type()
+
+	// Inspect signature: variadic flag is on the function type, but In(i) shows slice type
+	fmt.Printf("IsVariadic = %v\n", vmixedType.IsVariadic()) // true
+	fmt.Printf("NumIn = %d\n", vmixedType.NumIn())           // 2 (string + []int)
+	fmt.Printf("In(0) = %v (normal param)\n", vmixedType.In(0))
+	fmt.Printf("In(1) = %v (variadic shows as slice)\n", vmixedType.In(1))
+
+	// Approach 1: Call() — pass normal param + individual variadic elements
+	fmt.Println("\nCall() with discrete variadic args:")
+	argsCall := []reflect.Value{
+		reflect.ValueOf("Total"),
+		reflect.ValueOf(1),
+		reflect.ValueOf(2),
+		reflect.ValueOf(3),
+		reflect.ValueOf(4),
+	}
+	vmixed.Call(argsCall) // Output: Total: 10
+
+	// Approach 2: CallSlice() — pass normal param + single slice for variadic
+	fmt.Println("CallSlice() with pre-built slice:")
+	nums := []int{5, 10, 15}
+	argsSlice := []reflect.Value{
+		reflect.ValueOf("Slice total"),
+		reflect.ValueOf(nums),
+	}
+	vmixed.CallSlice(argsSlice) // Output: Slice total: 30
+
+	// Zero variadic args (Call with just the normal param)
+	fmt.Println("Call() with zero variadic args:")
+	vmixed.Call([]reflect.Value{reflect.ValueOf("Empty")}) // Output: Empty: 0
+
+	// ------------------------------------------------------------------
 	// 4. Calling methods on a struct
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Calling methods ---")
