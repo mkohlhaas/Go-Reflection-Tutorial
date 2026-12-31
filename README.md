@@ -91,7 +91,19 @@ v := reflect.ValueOf([]int{1,2}) // []int
 
 See [Lesson 2: Nil Interface Pitfalls](./lessons/02-nil-pitfalls) for an in-depth discussion.
 
-### Gotcha 2: Interfaces Get Unpacked
+### Gotcha 2: Modifying Variables Requires Pointers
+
+See [Lesson 6: Settability & Addressability](./lessons/06-settability).
+
+`reflect.ValueOf(x)` makes a **copy** of `x`. To modify the original, pass a pointer and call `.Elem()`.
+
+```go
+x := 10
+v := reflect.ValueOf(&x).Elem() // Box pointer, then dereference
+v.SetInt(20)                    // x is now 20
+```
+
+### Gotcha 3: Interfaces Get Unpacked
 
 See [Lesson 10: Interfaces](./lessons/10-interfaces).
 
@@ -103,18 +115,6 @@ v := reflect.ValueOf(r) // Type is *os.File, not io.Reader
 
 // To preserve interface type, pass a pointer and dereference:
 v := reflect.ValueOf(&r).Elem() // Type is io.Reader
-```
-
-### Gotcha 3: Modifying Variables Requires Pointers
-
-See [Lesson 6: Settability & Addressability](./lessons/06-settability).
-
-`reflect.ValueOf(x)` makes a **copy** of `x`. To modify the original, pass a pointer and call `.Elem()`.
-
-```go
-x := 10
-v := reflect.ValueOf(&x).Elem() // Box pointer, then dereference
-v.SetInt(20)                    // x is now 20
 ```
 
 ---
