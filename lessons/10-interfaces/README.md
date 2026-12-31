@@ -44,57 +44,16 @@ Every interface value in Go is two words (two pointers):
 This model explains everything:
 - `reflect.ValueOf(x)` unwraps → you see the **value slot** content
 - `reflect.ValueOf(&iface).Elem()` → you see the **interface itself** (both slots)
-- `.IsNil()` on interface Value → checks if **type slot** is nil
+- `.IsNil()` on interface `Value` → checks if **type slot** is nil
 - `.Elem().IsNil()` → checks if **value slot** is nil (for pointers)
 
-## When to use this
-
-Interface reflection matters wherever values cross abstraction boundaries:
-
-- Plugin and DI systems checking `Implements` before storing or calling a dependency
-- Inspecting values stored in `any` or interface types to recover their concrete value/type
-- Dynamic callers invoking interface methods selected at runtime, including methods on pointer receivers
-
-```go
-type Greeter interface{ Greet() string }
-type Person struct{ Name string }
-
-func (p *Person) Greet() string { return "Hi, " + p.Name }
-
-var g Greeter = &Person{Name: "Ada"}
-v := reflect.ValueOf(&g).Elem()                                   // Kind == Interface
-v.Elem().Type()                                                   // *main.Person
-reflect.TypeFor[*Person]().Implements(reflect.TypeFor[Greeter]()) // true
-```
-
-Variable must have an interface type, e.g.
-
-```go
-// Explicit interface type
-var g Greeter = &Person{Name: "Ada"}
-
-// Type conversion (inferred)
-g := Greeter(&Person{Name: "Ada"})
-
-// Using any (interface{})
-var g any = &Person{Name: "Ada"}
-
-// What doesn't work:
-g := &Person{Name: "Ada"}  // g is *Person (concrete), not an interface
-reflect.ValueOf(&g).Elem() // Kind == Ptr (points to *Person), NOT Interface
-```
-
-The rule: `reflect.ValueOf(&x).Elem()` yields `Kind == Interface` iff `x` is an interface-typed variable.
-
-### `reflect.ValueOf` unwraps to the concrete value
+## `reflect.ValueOf` unwraps to the concrete value
 
 ```go
 var s any = "hello"
 v := reflect.ValueOf(s)
 v.Kind() // reflect.String, NOT reflect.Interface
 ```
-
-If you need the interface `Kind`, take the address of the interface variable and call `Elem()`: `reflect.ValueOf(&s).Elem()`.
 
 `reflect.ValueOf(x)` gives you the **concrete value** stored inside the interface, not the interface itself:
 
@@ -120,7 +79,7 @@ concrete := v.Elem()           // Kind == struct (the StringReader)
 
 So "unwraps one layer" = gives you the dynamic value, but that value might be a pointer requiring another deref.
 
-### Why you can't get `Kind == Interface` directly from `ValueOf`
+## Why you can't get `Kind == Interface` directly from `ValueOf`
 
 ```go
 var s any = "hello"
@@ -128,9 +87,20 @@ v := reflect.ValueOf(s)
 v.Kind()  // reflect.String  ← NOT reflect.Interface!
 ```
 
-`reflect.ValueOf(s)` receives `s` as an `any` parameter. **Go automatically unwraps the interface** when you pass it to a function. So `ValueOf` never sees the interface — it sees the concrete `string` inside.
+**The reason:** `reflect.ValueOf(x)` takes an `any` parameter. When you pass an interface variable to a function, Go assigns it to the parameter — and **assignment to an interface copies the (type, value) pair**. It never "boxes an interface inside an interface."
 
-**The workaround:** To get a `reflect.Value` whose `Kind() == Interface`, you must **take the address of the interface variable first**:
+| Your expression | Static type | What gets passed to `any` | `ValueOf` sees |
+|-----------------|-------------|---------------------------|----------------|
+| `r` | `io.Reader` | `(*os.File, 0x1234...)` | `*os.File` |
+| `&r` | `*io.Reader` | `(*io.Reader, &r)` | pointer to interface → `.Elem()` = `io.Reader` |
+
+The "interface type" (`io.Reader`) exists **only in the static type of your variable**. At runtime, `r` *is* the pair `(*os.File, 0x1234...)`. Assigning it to `any` copies that pair — there's no inner box to preserve.
+
+This is why `ValueOf(&r).Elem()` works: `&r` is a pointer to the *interface variable itself*. When passed to `any`, you get an `interface{}` containing `*io.Reader` (a pointer-to-interface). `.Elem()` dereferences to the interface value, which now has `Kind() == Interface` and `Type() == io.Reader`.
+
+## How to get a `reflect.Value` with `Kind == Interface`
+
+Take the address of the interface variable first:
 
 ```go
 var s any = "hello"
@@ -145,20 +115,7 @@ v := reflect.ValueOf(&s).Elem()  // Kind == Interface
 
 Now you have a `reflect.Value` representing the **interface value itself** — you can call `.Elem()` on it again to get the concrete value, check `.IsNil()`, etc.
 
-### What actually gets passed to `any` — the key insight
-
-When you call `reflect.ValueOf(x)`, the argument `x` is first assigned to an `any` parameter. **Assignment to an interface copies the (type, value) pair** — it never "boxes an interface inside an interface."
-
-| Your expression | Static type | What gets passed to `any` | `ValueOf` sees |
-|-----------------|-------------|---------------------------|----------------|
-| `r` | `io.Reader` | `(*os.File, 0x1234...)` | `*os.File` |
-| `&r` | `*io.Reader` | `(*io.Reader, &r)` | pointer to interface → `.Elem()` = `io.Reader` |
-
-The "interface type" (`io.Reader`) exists **only in the static type of your variable**. At runtime, `r` *is* the pair `(*os.File, 0x1234...)`. Assigning it to `any` copies that pair — there's no inner box to preserve.
-
-This is why `ValueOf(&r).Elem()` works: `&r` is a pointer to the *interface variable itself*. When passed to `any`, you get an `interface{}` containing `*io.Reader` (a pointer-to-interface). `.Elem()` dereferences to the interface value, which now has `Kind() == Interface` and `Type() == io.Reader`.
-
-### `reflect.ValueOf(&s)` is a pointer to the interface variable
+### Three levels of dereference
 
 ```go
 var s any = "hello"
@@ -174,6 +131,23 @@ vp := reflect.ValueOf(&s)
 | `reflect.ValueOf(&s).Elem().Elem()` | `String` | The concrete `"hello"` |
 
 So `reflect.ValueOf(&s)` is one level **above** the interface — it's a pointer to the variable. You need `.Elem()` to dereference that pointer and get the interface.
+
+**Rule:** `reflect.ValueOf(&x).Elem()` yields `Kind == Interface` iff `x` is an interface-typed variable.
+
+```go
+// Explicit interface type
+var g Greeter = &Person{Name: "Ada"}
+
+// Type conversion (inferred)
+g := Greeter(&Person{Name: "Ada"})
+
+// Using any (interface{})
+var g any = &Person{Name: "Ada"}
+
+// What doesn't work:
+g := &Person{Name: "Ada"}  // g is *Person (concrete), not an interface
+reflect.ValueOf(&g).Elem() // Kind == Ptr (points to *Person), NOT Interface
+```
 
 ## Gotchas
 
