@@ -30,6 +30,7 @@ type User struct {
 // ------------------------------------------------------------------
 // Anti-pattern: reflection in a hot loop
 // ------------------------------------------------------------------
+
 func GetNameReflect(u any) string {
 	// Assumes u is *User; contrast with SafeField below.
 	v := reflect.ValueOf(u).Elem().FieldByName("Name")
@@ -56,9 +57,16 @@ func IsUser(v any) bool {
 // SafeField safely reads a string field from a pointer to a struct.
 // It returns ("", false) if the field is missing, unexported, or not a string.
 func SafeField(u any, name string) (string, bool) {
+	// Recover as a safety net (defense in depth) — the checks below already
+	// handle all expected invalid inputs. This demonstrates the pattern:
+	// "Recover from panics when reflecting on untrusted input."
 	defer func() {
-		recover() // catch panics from invalid reflect operations
+		if r := recover(); r != nil {
+			// intentionally ignore panic value; checks above cover all cases
+			_ = r
+		}
 	}()
+
 	v := reflect.ValueOf(u)
 	if v.Kind() != reflect.Pointer || v.IsNil() {
 		return "", false
@@ -79,7 +87,7 @@ func SafeField(u any, name string) (string, bool) {
 // ------------------------------------------------------------------
 func bench(name string, n int, f func()) {
 	start := time.Now()
-	for i := 0; i < n; i++ {
+	for range n {
 		f()
 	}
 	fmt.Printf("%-25s %d iterations in %v\n", name, n, time.Since(start))
@@ -130,9 +138,9 @@ func main() {
 	reg := NewTypeRegistry()
 	reg.Register(User{})
 	reg.Register(Point{})
-	fmt.Printf("Registered types: %v\n", reg.Types())
-	fmt.Printf("Is registered User: %v\n", reg.IsRegistered(User{}))
-	fmt.Printf("Is registered int: %v\n", reg.IsRegistered(int(0)))
+	fmt.Printf("Registered types: %v\n", reg.Types())                // [main.User main.Point]
+	fmt.Printf("Is registered User: %v\n", reg.IsRegistered(User{})) // true
+	fmt.Printf("Is registered int: %v\n", reg.IsRegistered(int(0)))  // false
 }
 
 type Point struct{ X, Y int }

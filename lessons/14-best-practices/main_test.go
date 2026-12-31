@@ -74,16 +74,16 @@ var benchNameSink string
 
 func BenchmarkGetNameDirect(b *testing.B) {
 	u := User{ID: 1, Name: "Ada"}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+
+	for b.Loop() {
 		benchNameSink = GetNameDirect(u)
 	}
 }
 
 func BenchmarkGetNameReflect(b *testing.B) {
 	u := User{ID: 1, Name: "Ada"}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+
+	for b.Loop() {
 		benchNameSink = GetNameReflect(&u)
 	}
 }

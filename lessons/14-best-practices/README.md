@@ -63,6 +63,17 @@ Before reaching for reflection, ask:
 4. Am I just comparing types? Cache `reflect.Type` once and reuse it.
 5. Do I need to modify values? Remember the settability rules from Lesson 5.
 
+## Best practices checklist
+
+- [ ] Prefer concrete code / generics over reflection in hot paths
+- [ ] Cache `reflect.Type` values for repeated comparisons
+- [ ] Check `CanSet()` before `Set*`, `CanInterface()` before `Interface()`
+- [ ] Check `IsValid()` before using the result of `FieldByName` / `MapIndex` / `MethodByName`
+- [ ] Use `reflect.ValueOf(&x).Elem()` to obtain settable values
+- [ ] Recover from panics when reflecting on untrusted input
+- [ ] Avoid `unsafe.Pointer` unless you truly need it
+- [ ] Consider `go generate` / codegen instead of reflection for boilerplate
+
 ## Example
 
 ```go
