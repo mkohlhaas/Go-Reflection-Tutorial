@@ -43,6 +43,15 @@ flowchart LR
 This model explains everything:
 - `reflect.ValueOf(x)` where `x` is an interface variable → unwraps, you see the **value slot** content
 - `reflect.ValueOf(&x).Elem()` → gives a `reflect.Value` of `Kind == Interface` (the interface itself, both slots)
+
+```go
+var x io.Reader = os.Stdin
+v := reflect.ValueOf(&x).Elem()   // v.Kind() == Interface — v is the interface value (both slots)
+
+v.IsNil()        // checks if TYPE SLOT is nil (false here — type is *os.File)
+v.Elem().IsNil() // checks if VALUE SLOT is nil (false here — value is valid pointer)
+```
+
 - `.IsNil()` on that interface `Value` → checks if **type slot** is nil
 - `.Elem().IsNil()` on that interface `Value` → checks if **value slot** is nil (for pointers)
 
