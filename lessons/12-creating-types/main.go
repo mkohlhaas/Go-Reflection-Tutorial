@@ -26,14 +26,14 @@ func main() {
 	fmt.Println("--- reflect.Zero / reflect.New ---")
 
 	zeroInt := reflect.Zero(reflect.TypeFor[int]())
-	fmt.Printf("Zero(int) = %v\n", zeroInt.Interface())
+	fmt.Printf("Zero(int) = %v\n", zeroInt.Interface()) // 0
 
 	zeroStr := reflect.Zero(reflect.TypeFor[string]())
-	fmt.Printf("Zero(string) = %q\n", zeroStr.Interface())
+	fmt.Printf("Zero(string) = %q\n", zeroStr.Interface()) // ""
 
 	newInt := reflect.New(reflect.TypeFor[int]()) // *int
 	newInt.Elem().SetInt(7)
-	fmt.Printf("New(int).Elem() = %v\n", newInt.Elem().Interface())
+	fmt.Printf("New(int).Elem() = %v\n", newInt.Elem().Interface()) // 7
 
 	// ------------------------------------------------------------------
 	// 2. Compose types: SliceOf, ArrayOf, PointerTo, MapOf, FuncOf, ChanOf
@@ -69,11 +69,11 @@ func main() {
 	sl := reflect.MakeSlice(sliceType, 2, 2)
 	sl.Index(0).SetInt(1)
 	sl.Index(1).SetInt(2)
-	fmt.Printf("Made slice: %v\n", sl.Interface())
+	fmt.Printf("Made slice: %v\n", sl.Interface()) // [1 2]
 
 	mp := reflect.MakeMap(mapType)
 	mp.SetMapIndex(reflect.ValueOf("one"), reflect.ValueOf(1))
-	fmt.Printf("Made map: %v\n", mp.Interface())
+	fmt.Printf("Made map: %v\n", mp.Interface()) // map[one:1]
 
 	// ------------------------------------------------------------------
 	// 3. StructOf — build a struct type at runtime
@@ -117,8 +117,8 @@ func main() {
 	embedded := dynVal.FieldByName("Embedded")
 	embedded.FieldByName("X").SetInt(99)
 
-	fmt.Printf("Dynamic struct: %+v\n", dynVal.Interface())
-	fmt.Printf("ID=%d  Name=%q  Embedded.X=%d\n",
+	fmt.Printf("Dynamic struct: %+v\n", dynVal.Interface()) // {ID:42 Name:dynamic secret: Embedded:{X:99}}
+	fmt.Printf("ID=%d  Name=%q  Embedded.X=%d\n",           // ID=42  Name="dynamic"  Embedded.X=99
 		dynVal.FieldByName("ID").Int(),
 		dynVal.FieldByName("Name").String(),
 		embedded.FieldByName("X").Int(),
@@ -127,11 +127,12 @@ func main() {
 	// Read tags off the dynamic type
 	dynType := dynVal.Type()
 	f, _ := dynType.FieldByName("Name")
-	fmt.Printf("Name field tag: %q\n", f.Tag.Get("json"))
+	fmt.Printf("Name field tag: %q\n", f.Tag.Get("json")) // "name"
 
 	// Unexported field check
 	fSec, _ := dynType.FieldByName("secret")
-	fmt.Printf("secret field exported? %v (PkgPath=%q)\n", fSec.PkgPath == "", fSec.PkgPath)
+	fmt.Printf("secret field exported? %v (PkgPath=%q)\n",
+		fSec.PkgPath == "", fSec.PkgPath) // false (PkgPath="github.com/schmidh/go-reflection-tutorial")
 
 	// ------------------------------------------------------------------
 	// 4. Build a FuncOf value with MakeFunc
@@ -145,15 +146,14 @@ func main() {
 		b := int(args[1].Int())
 		return []reflect.Value{reflect.ValueOf(a * b)}
 	})
-	fmt.Printf("mul(6, 7) = %v\n", mul.Call([]reflect.Value{reflect.ValueOf(6), reflect.ValueOf(7)})[0].Interface())
+	fmt.Printf("mul(6, 7) = %v\n", mul.Call([]reflect.Value{reflect.ValueOf(6), reflect.ValueOf(7)})[0].Interface()) // 42
 
 	// ------------------------------------------------------------------
 	// 5. Practical use: a tiny generic "new T" helper
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Generic NewOf helper ---")
 	obj := NewOf(Config{})
-	fmt.Printf("NewOf(Config{}) = %+v\n", obj)
-
+	fmt.Printf("NewOf(Config{}) = %+v\n", obj) // {Host: Port:0}
 }
 
 // Config is used by the NewOf helper below.
