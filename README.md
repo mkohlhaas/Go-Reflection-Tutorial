@@ -89,11 +89,11 @@ v := reflect.ValueOf([]int{1,2}) // []int
 
 ### Gotcha 1: Typed and untyped `nil`
 
-Please see lesson 2 for an in-depth discussion.
+See [Lesson 2: Nil Interface Pitfalls](./lessons/02-nil-pitfalls) for an in-depth discussion.
 
 ### Gotcha 2: Interfaces Get Unpacked
 
-See lesson 10.
+See [Lesson 10: Interfaces](./lessons/10-interfaces).
 
 `reflect.ValueOf(interfaceVar)` boxes the **concrete underlying type**, not the interface type itself.
 
@@ -106,6 +106,8 @@ v := reflect.ValueOf(&r).Elem() // Type is io.Reader
 ```
 
 ### Gotcha 3: Modifying Variables Requires Pointers
+
+See [Lesson 6: Settability & Addressability](./lessons/06-settability).
 
 `reflect.ValueOf(x)` makes a **copy** of `x`. To modify the original, pass a pointer and call `.Elem()`.
 
