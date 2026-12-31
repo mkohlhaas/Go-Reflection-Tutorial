@@ -151,60 +151,21 @@ reflect.ValueOf(&g).Elem() // Kind == Ptr (points to *Person), NOT Interface
 
 ## Gotchas
 
-> **Note:** The typed vs untyped nil distinction is covered in depth in [Lesson 2](../02-nil-pitfalls/README.md). This section focuses on the interface-specific reflection behavior.
+> **Note:** The typed vs untyped nil distinction is covered in depth in [Lesson 2](../02-nil-pitfalls/README.md). This section focuses on the **interface-specific reflection behavior** when you have a `reflect.Value` of `Kind == Interface`.
 
-### The untyped nil ("truly nil") interface vs typed nil
+### Interface Value from a typed nil
 
-These are **not** the same:
+When you have an interface `Value` from `ValueOf(&typedNil).Elem()`:
 
 ```go
-var a any = nil                         // untyped nil ("truly nil") interface
 var b Reader = (*StringReader)(nil)     // typed nil interface
+v := reflect.ValueOf(&b).Elem()         // Kind == Interface
 
-reflect.TypeOf(a)             // nil
-reflect.TypeOf(b)             // *main.StringReader — the concrete type!
-reflect.ValueOf(a).IsValid()  // false
-reflect.ValueOf(b).IsValid()  // true (Kind ptr, IsNil() == true)
-
-// To inspect the interface's type slot, take its address:
-v := reflect.ValueOf(&b).Elem() // Kind Interface
-v.IsNil()                       // false — the interface holds a type (type slot is populated)
-v.Elem().IsNil()                // true  — the contained pointer is nil (value slot is nil)
+v.IsNil()        // false — the interface holds a type (type slot is populated)
+v.Elem().IsNil() // true  — the contained pointer is nil (value slot is nil)
 ```
 
-#### Visual comparison
-
-**Untyped nil** — `var a any = nil`
-
-```mermaid
-flowchart TB
-    UI["interface a"]
-    UT["Type slot: nil"]
-    UV["Value slot: nil"]
-    URC["a == nil → true"]
-    UI --> UT & UV
-    UI -.-> URC
-
-    classDef default fill:#e1f5fe,stroke:#01579b,stroke-width:2px
-    classDef result fill:#ffebee,stroke:#b71c1c,stroke-width:2px
-    class URC result
-```
-
-**Typed nil** — `var b Reader = (*StringReader)(nil)`
-
-```mermaid
-flowchart TB
-    TI["interface b"]
-    TT["Type slot: *StringReader"]
-    TV["Value slot: nil"]
-    TRC["b == nil → false!"]
-    TI --> TT & TV
-    TI -.-> TRC
-
-    classDef default fill:#fff3e0,stroke:#e65100,stroke-width:2px
-    classDef result fill:#ffebee,stroke:#b71c1c,stroke-width:2px
-    class TRC result
-```
+This is different from Lesson 2's cases because `v` here is a **reflect.Value representing the interface itself** (both slots), not the concrete value unwrapped by `ValueOf`.
 
 ### Pointer-receiver methods
 
