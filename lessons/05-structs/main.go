@@ -44,20 +44,20 @@ func main() {
 		note:    "secret",
 	}
 
-	vp := reflect.ValueOf(p)
 	tp := reflect.TypeFor[Person]()
 
 	fmt.Printf("NumField = %d\n", tp.NumField()) // 6
 	for i := range tp.NumField() {
 		f := tp.Field(i)
-		fv := vp.Field(i)
 		fmt.Printf("  Field %d: %-10s type=%-15s tag=%q\n", i, f.Name, f.Type, f.Tag)
-		_ = fv
 	}
 
 	// ------------------------------------------------------------------
 	// 2. FieldByName and FieldByIndex
 	// ------------------------------------------------------------------
+
+	vp := reflect.ValueOf(p)
+
 	fmt.Println("\n--- FieldByName / FieldByIndex ---")
 	vName := vp.FieldByName("Name")
 	fmt.Printf("FieldByName(\"Name\") = %v\n", vName.Interface()) // Ada
@@ -65,10 +65,31 @@ func main() {
 	// Nested field: derive the index path instead of hardcoding field positions
 	addrField, _ := tp.FieldByName("Address")
 	cityField, _ := addrField.Type.FieldByName("City")
-	// emailField, _ := tp.FieldByName("Address").Type.FieldByName("Email") // ⚠️ multiple-value tp.FieldByName("Address") (value of type (reflect.StructField, bool)) in single-value context [TooManyValues]
 	path := []int{addrField.Index[0], cityField.Index[0]}
 	vCity := vp.FieldByIndex(path)
 	fmt.Printf("FieldByIndex(%v) (Address.City) = %v\n", path, vCity.Interface()) // Paris
+
+	// Alternative 1: Chained FieldByName (readable, multiple allocations)
+	vCity2 := vp.FieldByName("Address").FieldByName("City")
+	fmt.Printf("Chained FieldByName (Address.City) = %v\n", vCity2.Interface()) // Paris
+
+	// Alternative 2: Chained Field with indices (if you know indices)
+	// Address is field 4 (0-indexed), City is field 0 of Address
+	vCity3 := vp.Field(4).Field(0)
+	fmt.Printf("Chained Field(4).Field(0) (Address.City) = %v\n", vCity3.Interface()) // Paris
+
+	// Alternative 3: Helper for dynamic/runtime paths (string-based)
+	nestedField := func(v reflect.Value, names ...string) reflect.Value {
+		for _, n := range names {
+			v = v.FieldByName(n)
+			if !v.IsValid() {
+				break
+			}
+		}
+		return v
+	}
+	vCity4 := nestedField(vp, "Address", "City")
+	fmt.Printf("Dynamic path helper (Address.City) = %v\n", vCity4.Interface()) // Paris
 
 	// ------------------------------------------------------------------
 	// 3. Reading struct tags
