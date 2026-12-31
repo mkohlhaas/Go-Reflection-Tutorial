@@ -76,7 +76,7 @@ func main() {
 	fmt.Printf("any(nil).IsValid() = %v (zero Value, IsNil not applicable)\n", viface.IsValid()) // false (zero Value, IsNil not applicable)
 	// fmt.Printf("any(nil).IsValid() = %v (zero Value, IsNil not applicable)\n", viface.IsNil())// ⚠️ panics
 
-	// IsNil works on non-zero pointer/slice/map/chan/func/interface Values:
+	// IsNil works on nillables (pointer/slice/map/chan/func/interface):
 	var iface2 any = (*int)(nil) // typed nil (pointer)
 	viface2 := reflect.ValueOf(iface2)
 	fmt.Printf("any(nil *int).IsNil() = %v\n", viface2.IsNil()) // true
@@ -108,7 +108,7 @@ func main() {
 	fmt.Printf("reflect.Zero(int) = %v (Kind=%v)\n", zeroInt.Interface(), zeroInt.Kind()) // 0, int
 
 	zeroStruct := reflect.Zero(reflect.TypeFor[Server]())
-	fmt.Printf("reflect.Zero(Server) = %+v\n", zeroStruct.Interface()) // {host: Port:0}
+	fmt.Printf("reflect.Zero(Server) = %+v\n", zeroStruct.Interface()) // {host: "", Port:0}
 
 	// ------------------------------------------------------------------
 	// 7. Type assertions via reflection
@@ -117,7 +117,7 @@ func main() {
 	var anything any = "hello"
 	vAny := reflect.ValueOf(anything)
 	if s, ok := reflect.TypeAssert[string](vAny); ok {
-		fmt.Printf("It's a string: %q\n", s) // "hello"
+		fmt.Printf("It's a string: %q\n", s) // <- "hello"
 	}
 
 	// Check assignability at the Type level

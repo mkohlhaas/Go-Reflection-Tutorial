@@ -62,23 +62,25 @@ func main() {
 	vName := vp.FieldByName("Name")
 	fmt.Printf("FieldByName(\"Name\") = %v\n", vName.Interface()) // Ada
 
-	// Nested field: derive the index path instead of hardcoding field positions
+	// Nested fields:
+
+	// Alternative 1: derive the index path instead of hardcoding field positions (most efficient alternative for known paths)
 	addrField, _ := tp.FieldByName("Address")
 	cityField, _ := addrField.Type.FieldByName("City")
 	path := []int{addrField.Index[0], cityField.Index[0]}
 	vCity := vp.FieldByIndex(path)
 	fmt.Printf("FieldByIndex(%v) (Address.City) = %v\n", path, vCity.Interface()) // Paris
 
-	// Alternative 1: Chained FieldByName (readable, multiple allocations)
+	// Alternative 2: Chained FieldByName (readable, multiple allocations)
 	vCity2 := vp.FieldByName("Address").FieldByName("City")
 	fmt.Printf("Chained FieldByName (Address.City) = %v\n", vCity2.Interface()) // Paris
 
-	// Alternative 2: Chained Field with indices (if you know indices)
+	// Alternative 3: Chained Field with indices (if you know indices)
 	// Address is field 4 (0-indexed), City is field 0 of Address
 	vCity3 := vp.Field(4).Field(0)
 	fmt.Printf("Chained Field(4).Field(0) (Address.City) = %v\n", vCity3.Interface()) // Paris
 
-	// Alternative 3: Helper for dynamic/runtime paths (string-based)
+	// Alternative 4: Helper for dynamic/runtime paths (string-based)
 	nestedField := func(v reflect.Value, names ...string) reflect.Value {
 		for _, n := range names {
 			v = v.FieldByName(n)
@@ -97,7 +99,7 @@ func main() {
 	fmt.Println("\n--- Struct tags ---")
 	f, _ := tp.FieldByName("Email")
 	tag := f.Tag
-	fmt.Printf("Email tag: %q\n", tag)              // 'json:"email" xml:"-"'
+	fmt.Printf("Email tag: %q\n", tag)              // 'json:"email", xml:"-"'
 	fmt.Printf("  json key: %q\n", tag.Get("json")) // 'email'
 	fmt.Printf("  xml key:  %q\n", tag.Get("xml"))  // '-'
 
@@ -130,13 +132,14 @@ func main() {
 	fmt.Printf("NumField = %d\n", tw.NumField()) // 2
 	for i := range tw.NumField() {
 		f := tw.Field(i)
-		fmt.Printf("  Field %d: %-10s Anonymous/Embedded=%v type=%v\n", i, f.Name, f.Anonymous, f.Type) // Base Label
+		fmt.Printf("  Field %d: %-10s Anonymous/Embedded=%v type=%v\n", i, f.Name, f.Anonymous, f.Type) // [[Base, true, main.Base], [Label, false, string]]
 	}
 
 	// Access via embedded field then its field
 	vBase := vw.FieldByName("Base")
 	vID2 := vBase.FieldByName("ID")
-	fmt.Printf("Via Base.ID = %v\n", vID2.Interface()) // ID = 7
+	fmt.Printf("Via Base.ID = %v\n", vID2.Interface())                                     // ID = 7
+	fmt.Printf("Via Base.ID = %v\n", vw.FieldByName("Base").FieldByName("ID").Interface()) // ID = 7
 
 	// Access promoted field directly
 	vID := vw.FieldByName("ID")
@@ -147,18 +150,17 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Unexported fields ---")
 	fNote, _ := tp.FieldByName("note")
-	fmt.Printf("Field 'note': Exported=%v\n", fNote.PkgPath == "") // Exported=false (PkgPath == "" means exported)
+	fmt.Printf("Field 'note': Exported=%v\n", fNote.PkgPath == "") // Exported=false (PkgPath == "" means not exported)
 	vNote := vp.FieldByName("note")
 	fmt.Printf("  CanInterface=%v\n", vNote.CanInterface())                                    // false
 	fmt.Printf("  typed accessor String() = %q (works without Interface())\n", vNote.String()) // "secret"
-	// _ = vNote.Interface()                                                                   // ⚠️ panics — note is unexported
 
 	// ------------------------------------------------------------------
 	// 6. Method lookup on structs
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Method lookup ---")
 	fmt.Printf("NumMethod = %d\n", tp.NumMethod()) // 2
-	for i := 0; i < tp.NumMethod(); i++ {
+	for i := range tp.NumMethod() {
 		m := tp.Method(i)
 		fmt.Printf("  Method %d: %s  type=%v\n", i, m.Name, m.Type) // [Greet SetAge]
 	}

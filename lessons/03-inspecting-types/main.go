@@ -28,7 +28,10 @@ type Employee struct {
 
 func (e Employee) Work() string { return e.Name + " is working" }
 
-// StringReader implements Reader using a pointer receiver.
+type Reader interface {
+	Read([]byte) (int, error)
+}
+
 type StringReader struct{}
 
 func (r *StringReader) Read(p []byte) (int, error) { return 0, nil }
@@ -51,11 +54,11 @@ func main() {
 	// 2. Named types vs unnamed types
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Named vs unnamed ---")
-	type myInt int
-	fmt.Printf("int:        Name=%q PkgPath=%q\n", reflect.TypeFor[int]().Name(), reflect.TypeFor[int]().PkgPath())           // Name="int"   PkgPath=""
-	fmt.Printf("myInt:      Name=%q PkgPath=%q\n", reflect.TypeFor[myInt]().Name(), reflect.TypeFor[myInt]().PkgPath())       // Name="myInt" PkgPath="main"
-	fmt.Printf("[]int:      Name=%q PkgPath=%q\n", reflect.TypeFor[[]int]().Name(), reflect.TypeFor[[]int]().PkgPath())       // Name=""      PkgPath=""
-	fmt.Printf("struct{}{}: Name=%q PkgPath=%q\n", reflect.TypeFor[struct{}]().Name(), reflect.TypeFor[struct{}]().PkgPath()) // Name=""      PkgPath=""
+	type myInt int                                                                                                            // Name     pkgPath
+	fmt.Printf("int:        Name=%q PkgPath=%q\n", reflect.TypeFor[int]().Name(), reflect.TypeFor[int]().PkgPath())           // "int"    ""
+	fmt.Printf("myInt:      Name=%q PkgPath=%q\n", reflect.TypeFor[myInt]().Name(), reflect.TypeFor[myInt]().PkgPath())       // "myInt"  "main"
+	fmt.Printf("[]int:      Name=%q PkgPath=%q\n", reflect.TypeFor[[]int]().Name(), reflect.TypeFor[[]int]().PkgPath())       // ""       ""
+	fmt.Printf("struct{}{}: Name=%q PkgPath=%q\n", reflect.TypeFor[struct{}]().Name(), reflect.TypeFor[struct{}]().PkgPath()) // ""       ""
 
 	// ------------------------------------------------------------------
 	// 3. Composite kinds
@@ -65,14 +68,15 @@ func main() {
 		t := reflect.TypeOf(v)
 		fmt.Printf("%-18s Kind=%-10s NumMethod=%d\n", label, t.Kind(), t.NumMethod())
 	}
-	show("[]int", []int{1, 2})                          // Kind=slice   NumMethod=0
-	show("[3]int", [3]int{1, 2, 3})                     // Kind=array   NumMethod=0
-	show("map[string]int", map[string]int{})            // Kind=map     NumMethod=0
-	show("*Person", &Person{})                          // Kind=ptr     NumMethod=2
-	show("Person", Person{})                            // Kind=struct  NumMethod=2
-	show("chan int", chan int(nil))                     // Kind=chan    NumMethod=0
-	show("func(int) int", func(i int) int { return i }) // Kind=func    NumMethod=0
-	show("any(42) unwrapped", any(42))                  // Kind=int     NumMethod=0
+	show("[]int", []int{1, 2})                          // Kind    NumMethod
+	show("[]int", []int{1, 2})                          // slice   0
+	show("[3]int", [3]int{1, 2, 3})                     // array   0
+	show("map[string]int", map[string]int{})            // map     0
+	show("*Person", &Person{})                          // ptr     2
+	show("Person", Person{})                            // struct  2
+	show("chan int", chan int(nil))                     // chan    0
+	show("func(int) int", func(i int) int { return i }) // func    0
+	show("any(42) unwrapped", any(42))                  // int     0
 
 	// Careful: a nil interface has no underlying type
 	fmt.Println("Kind of nil any: (no type - reflect.TypeOf returns nil)")
@@ -83,7 +87,7 @@ func main() {
 	fmt.Println("\n--- Method sets ---")
 	tp := reflect.TypeFor[Person]()
 	fmt.Printf("Person has %d methods:\n", tp.NumMethod()) // 2
-	for i := 0; i < tp.NumMethod(); i++ {
+	for i := range tp.NumMethod() {
 		m := tp.Method(i) // Birthday, Greet
 		fmt.Printf("  %d: %s  (type: %v)\n", i, m.Name, m.Type)
 	}
@@ -117,11 +121,10 @@ func main() {
 	// Core rule:
 	// Value receiver:   func  (T) M() → M belongs to both T and *T.
 	// Pointer receiver: func (*T) M() → M belongs only to *T.
-	type Reader interface{ Read([]byte) (int, error) }
-	rt := reflect.TypeFor[Reader]() // the Reader interface type (pointer receiver)
+	rt := reflect.TypeFor[Reader]()
 	fmt.Printf("\n*Reader interface type: %v\n", rt)
 	fmt.Printf("StringReader implements Reader:  %v\n", reflect.TypeFor[StringReader]().Implements(rt))  // false
-	fmt.Printf("*StringReader implements Reader: %v\n", reflect.TypeFor[*StringReader]().Implements(rt)) // true (you have to pass a pointer so Read can be called)
+	fmt.Printf("*StringReader implements Reader: %v\n", reflect.TypeFor[*StringReader]().Implements(rt)) // true
 
 	// ------------------------------------------------------------------
 	// 6. Type identity and assignability

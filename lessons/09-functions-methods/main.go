@@ -24,6 +24,8 @@ type Calculator struct{}
 func (c Calculator) Add(a, b int) int         { return a + b }
 func (c Calculator) Multiply(a, b int) int    { return a * b }
 func (c Calculator) Greet(name string) string { return "Hello, " + name }
+
+// Sum is a variadic function
 func Sum(nums ...int) int {
 	total := 0
 	for _, n := range nums {
@@ -39,9 +41,11 @@ func main() {
 	fmt.Println("--- Function signature inspection ---")
 	fnVal := reflect.ValueOf(Sum)
 	fnType := fnVal.Type()
-	fmt.Printf("NumIn = %d\n", fnType.NumIn())           // 1 (variadic ...int counts as 1)
-	fmt.Printf("NumOut = %d\n", fnType.NumOut())         // 1
+	fmt.Printf("%v\n", fnVal.Kind())                     // func
+	fmt.Printf("%v\n", fnType.Kind())                    // func
 	fmt.Printf("IsVariadic = %v\n", fnType.IsVariadic()) // true
+	fmt.Printf("NumIn = %d\n", fnType.NumIn())           // 1
+	fmt.Printf("NumOut = %d\n", fnType.NumOut())         // 1
 	fmt.Printf("In(0) = %v\n", fnType.In(0))             // []int
 	fmt.Printf("Out(0) = %v\n", fnType.Out(0))           // int
 
@@ -64,7 +68,7 @@ func main() {
 	fmt.Println("\n--- Variadic call (CallSlice) ---")
 	vsum := reflect.ValueOf(Sum)
 	// Build a single slice argument for the variadic parameter
-	sliceArg := reflect.ValueOf([]int{1, 2, 3, 4, 5})
+	sliceArg := reflect.ValueOf([]int{1, 2, 3, 4, 5}) // variadic argument counts as one input (see above)
 	results2 := vsum.CallSlice([]reflect.Value{sliceArg})
 	fmt.Printf("Sum(1,2,3,4,5) = %v\n", results2[0].Interface()) // 15
 
@@ -104,12 +108,24 @@ func main() {
 	// Create a func(int, int) int at runtime that adds its args
 	addType := reflect.TypeFor[func(a, b int) int]()
 	dynamicAdd := reflect.MakeFunc(addType, func(args []reflect.Value) []reflect.Value {
-		a := int(args[0].Int())
+		a := int(args[0].Int()) // see note below
 		b := int(args[1].Int())
 		return []reflect.Value{reflect.ValueOf(a + b)}
 	})
 	fmt.Printf("dynamicAdd(100, 200) = %v\n",
 		dynamicAdd.Call([]reflect.Value{reflect.ValueOf(100), reflect.ValueOf(200)})[0].Interface()) // 300
+
+	// Note: .Int():    A built-in method on reflect.Value that extracts the
+	//                  underlying integer. Because Go has different integer sizes (int8, int32,
+	//                  int64), reflect always plays it safe and returns the largest one: int64.
+	//        int(...): Converts that int64 down to a standard Go int so you can
+	//                  use it normally in your code without type mismatch errors.
+	//
+	// Why int(args[0].Int()) is necessary
+	//
+	// Even on a 64-bit computer where int and int64 hold the exact same range of
+	// numbers, Go treats them as completely different types. Go does not allow
+	// automatic type conversion
 
 	// MakeFunc with variadic
 	printAllType := reflect.TypeFor[func(args ...string)]()

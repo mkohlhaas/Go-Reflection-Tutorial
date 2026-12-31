@@ -34,7 +34,7 @@ func main() {
 	n := 42
 	v := reflect.ValueOf(n)
 	fmt.Printf("v.CanSet() = %v\n", v.CanSet()) // false
-	// v.SetInt(100) // ⚠️ PANIC: reflect: reflect.Value.SetInt on unaddressable value
+	// v.SetInt(100) // ⚠️ panics: reflect: reflect.Value.SetInt on unaddressable value
 
 	// ------------------------------------------------------------------
 	// 2. The correct way: pointer + Elem()
@@ -64,7 +64,10 @@ func main() {
 
 	// (b) A struct obtained via pointer IS addressable
 	vsp := reflect.ValueOf(&s)
+	// fmt.Printf("%v\n", vsp.Kind())        // ptr
+	// fmt.Printf("%v\n", vsp.Elem().Kind()) // struct
 	vHost2 := vsp.Elem().FieldByName("Host")
+	// fmt.Printf("%v\n", vHost2.Kind())                                  // string
 	fmt.Printf("Host field (from pointer): CanSet=%v\n", vHost2.CanSet()) // true
 	vHost2.SetString("example.com")
 	fmt.Printf("s.Host after set = %q\n", s.Host) // "example.com"
@@ -72,8 +75,13 @@ func main() {
 	// (c) Slice elements are addressable AND settable
 	sl := []int{1, 2, 3}
 	vsl := reflect.ValueOf(&sl).Elem()
+	// fmt.Printf("%v\n", reflect.ValueOf(sl).Kind())  // slice
+	// fmt.Printf("%v\n", reflect.ValueOf(&sl).Kind()) // ptr
+	// fmt.Printf("%v\n", vsl.Kind())                  // slice
+	fmt.Printf("%v\n", vsl) // [1 2 3]
 	vIdx := vsl.Index(0)
-	fmt.Printf("sl[0]: CanSet=%v\n", vIdx.CanSet()) // true
+	// fmt.Printf("%v\n", vIdx.Kind())                 // int
+	// fmt.Printf("sl[0]: CanSet=%v\n", vIdx.CanSet()) // true
 	vIdx.SetInt(99)
 	fmt.Printf("sl after set = %v\n", sl) // [99 2 3]
 
@@ -81,10 +89,12 @@ func main() {
 	//     Mutate maps with SetMapIndex instead.
 	mp := map[string]int{"a": 1}
 	vmp := reflect.ValueOf(&mp).Elem() // addressable map Value
+	// fmt.Printf("%v\n", vmp.Kind())  // map
 	vMapElem := vmp.MapIndex(reflect.ValueOf("a"))
-	fmt.Printf("map[\"a\"] via MapIndex: CanSet=%v  CanAddr=%v (use SetMapIndex to mutate)\n", vMapElem.CanSet(), vMapElem.CanAddr()) // false, false
-	vmp.SetMapIndex(reflect.ValueOf("a"), reflect.ValueOf(42))
-	fmt.Printf("mp after SetMapIndex = %v\n", mp) // map[a:42]
+	fmt.Printf("map[\"a\"] via MapIndex: CanSet=%v  CanAddr=%v (use SetMapIndex to mutate)\n",
+		vMapElem.CanSet(), vMapElem.CanAddr()) // false, false
+	vmp.SetMapIndex(reflect.ValueOf("a"), reflect.ValueOf(42)) // have to use .SetMapIndex()
+	fmt.Printf("mp after SetMapIndex = %v\n", mp)              // map[a:42]
 
 	// ------------------------------------------------------------------
 	// 4. SetX methods (SetInt, SetString, SetBool, SetBytes, SetFloat, etc.)
@@ -130,6 +140,7 @@ func main() {
 
 	// Path 1: through pointer to Outer -> works
 	vOut := reflect.ValueOf(&out)
+	// fmt.Printf("%v\n", vOut.Elem().Kind())  // struct
 	vInner := vOut.Elem().FieldByName("Inner") // settable (parent is settable)
 	vHost3 := vInner.FieldByName("Host")       // settable (parent Inner is settable)
 	vHost3.SetString("new-host")
@@ -137,7 +148,7 @@ func main() {
 
 	// Path 2: value (not pointer) -> Field is NOT settable
 	out2 := Outer{Inner: Config{Host: "old"}}
-	vOut2 := reflect.ValueOf(out2) // not addressable
+	vOut2 := reflect.ValueOf(out2) // not addressable (not a pointer)
 	vInner2 := vOut2.FieldByName("Inner")
 	fmt.Printf("Inner field from value: CanSet=%v\n", vInner2.CanSet()) // false
 	vHost4 := vInner2.FieldByName("Host")
@@ -149,8 +160,10 @@ func main() {
 	fmt.Println("\n--- 7. CanAddr ---")
 	y := 7
 	vy := reflect.ValueOf(&y).Elem()
-	fmt.Printf("vy.CanAddr() = %v\n", vy.CanAddr())   // true
-	ptrToY := vy.Addr()                               // reflect.Value of *int
+	fmt.Printf("vy.CanAddr() = %v\n", vy.CanAddr()) // true
+	ptrToY := vy.Addr()                             // reflect.Value of *int
+	// fmt.Printf("%v\n", ptrToY.Kind())              // ptr
+	// fmt.Printf("%v\n", ptrToY)                     // 0x2b6d70808068
 	fmt.Printf("ptrToY.Type() = %v\n", ptrToY.Type()) // *int
 
 	// ------------------------------------------------------------------

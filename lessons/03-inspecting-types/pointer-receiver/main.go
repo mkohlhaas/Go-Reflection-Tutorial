@@ -46,14 +46,14 @@ func main() {
 	fmt.Println("--- Person vs *Person ---")
 	fmt.Println("All Person methods use pointer receivers")
 	fmt.Println("Core rule: value receiver -> T and *T; pointer receiver -> *T only")
-	fmt.Printf("Person  methods: %v\n", methodNames(valueType))
-	fmt.Printf("*Person methods: %v\n", methodNames(ptrType))
+	fmt.Printf("Person  methods: %v\n", methodNames(valueType)) // []
+	fmt.Printf("*Person methods: %v\n", methodNames(ptrType))   // [Birthday Greet]
 
 	fmt.Println("\n--- Promoted methods on embedded struct ---")
-	employeeType := reflect.TypeFor[Employee]()
+	employeeValueType := reflect.TypeFor[Employee]()
 	employeePtrType := reflect.TypeFor[*Employee]()
-	fmt.Printf("Employee  methods: %v\n", methodNames(employeeType))    // Work
-	fmt.Printf("*Employee methods: %v\n", methodNames(employeePtrType)) // Birthday Greet Work
+	fmt.Printf("Employee  methods: %v\n", methodNames(employeeValueType)) // [Work]
+	fmt.Printf("*Employee methods: %v\n", methodNames(employeePtrType))   // [Birthday Greet Work]
 
 	fmt.Println("\n--- Receiver mutation behavior ---")
 	p := Person{Name: "Ada", Age: 30}

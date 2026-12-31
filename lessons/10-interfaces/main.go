@@ -107,11 +107,11 @@ func main() {
 	fmt.Println("\n--- Nil interface edge cases ---")
 
 	// (a) A truly nil interface (untyped nil)
-	var nilIface any = nil // interface: type slot = nil, value slot = nil
+	var nilIface any = nil                                             // interface: type slot = nil, value slot = nil
 	fmt.Printf("nil interface: TypeOf=%v\n", reflect.TypeOf(nilIface)) // <nil>
-	vNil := reflect.ValueOf(nilIface)                                   // returns invalid reflect.Value
-	fmt.Printf("nil interface: IsValid=%v\n", vNil.IsValid())           // false
-	vNilBox := reflect.ValueOf(&nilIface).Elem()                        // Kind Interface
+	vNil := reflect.ValueOf(nilIface)                                  // returns invalid reflect.Value
+	fmt.Printf("nil interface: IsValid=%v\n", vNil.IsValid())          // false
+	vNilBox := reflect.ValueOf(&nilIface).Elem()                       // Kind Interface
 	fmt.Printf("&nilIface.Elem(): Kind=%v  IsNil=%v  Elem.IsValid=%v\n",
 		vNilBox.Kind(), vNilBox.IsNil(), vNilBox.Elem().IsValid()) // Kind=interface, IsNil=true, IsValid=false
 
@@ -143,10 +143,12 @@ func main() {
 	// reflect.ValueOf(&nilIface).Elem()   | Valid Value, Kind=Interface   | Gets the interface variable itself (which exists, just nil)
 
 	// (b) A typed nil pointer stored in an interface — NOT a nil interface!
-	var nilPtr *StringReader = nil
-	var typedNilReader Reader = nilPtr
-	// SA4023: comparison always false (interface has concrete type); this is the point!
-	fmt.Printf("typed nil Reader == nil: %v\n", typedNilReader == nil)                 // false!
+	var nilPtr *StringReader = nil     // SA4023(related information): the lhs of the comparison gets its value from here and has a concrete type
+	var typedNilReader Reader = nilPtr // typed nil pointer stored in an interface
+
+	// SA4023: comparison always false (interface has concrete type); this is the point of this example!
+	// checking for untyped nil: ... == nil
+	fmt.Printf("typed nil Reader == nil: %v\n", typedNilReader == nil)                 // false (SA4023: this comparison is never true)
 	fmt.Printf("reflect.TypeOf(typedNilReader): %v\n", reflect.TypeOf(typedNilReader)) // *main.StringReader
 
 	// ValueOf unwraps the interface and returns the valid nil *StringReader pointer

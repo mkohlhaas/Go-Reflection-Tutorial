@@ -25,7 +25,7 @@ func main() {
 	// Create a slice at runtime: []int
 	slType := reflect.SliceOf(reflect.TypeFor[int]())
 	sl := reflect.MakeSlice(slType, 3, 5)                        // len=3, cap=5
-	fmt.Printf("MakeSlice: len=%d cap=%d\n", sl.Len(), sl.Cap()) // len=3 cap=5
+	fmt.Printf("MakeSlice: len=%d cap=%d\n", sl.Len(), sl.Cap()) // len=3, cap=5
 
 	// Set elements (the slice Value itself isn't settable, but its elements are)
 	sl.Index(0).SetInt(10)
@@ -39,7 +39,8 @@ func main() {
 	// Append
 	sl = reflect.Append(sl, reflect.ValueOf(40))
 	sl = reflect.AppendSlice(sl, reflect.ValueOf([]int{50, 60}))
-	fmt.Printf("After Append: len=%d cap=%d  values=%v\n", sl.Len(), sl.Cap(), sl.Interface()) // len=6 cap=10 [10 20 30 40 50 60]
+	fmt.Printf("After Append: len=%d cap=%d  values=%v\n",
+		sl.Len(), sl.Cap(), sl.Interface()) // len=6 cap=10 [10 20 30 40 50 60]
 
 	// Copy
 	dst := reflect.MakeSlice(slType, 4, 4)
@@ -55,8 +56,7 @@ func main() {
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Arrays ---")
 	arrType := reflect.ArrayOf(3, reflect.TypeFor[int]())
-	// reflect.New(arrType) gives * [3]int; .Elem() gives the array (settable)
-	arr := reflect.New(arrType).Elem()
+	arr := reflect.New(arrType).Elem() // new returns a pointer, we deref with .Elem()
 	arr.Index(0).SetInt(1)
 	arr.Index(1).SetInt(2)
 	arr.Index(2).SetInt(3)
@@ -72,16 +72,18 @@ func main() {
 
 	mpType := reflect.MapOf(reflect.TypeFor[string](), reflect.TypeFor[int]())
 	mp := reflect.MakeMap(mpType)
+	// fmt.Printf("%v\n", mp.Interface()) // map[]
+	// fmt.Printf("%v\n", mp)             // map[] (fmt does .Interface() automatically via String())
 
 	// Set entries: SetMapIndex(key, value)
 	mp.SetMapIndex(reflect.ValueOf("a"), reflect.ValueOf(1))
 	mp.SetMapIndex(reflect.ValueOf("b"), reflect.ValueOf(2))
 	mp.SetMapIndex(reflect.ValueOf("c"), reflect.ValueOf(3))
-	fmt.Printf("Map after inserts: %v\n", mp.Interface()) // map[a:1 b:2 c:3]
+	fmt.Printf("Map after inserts: %v\n", mp) // map[a:1 b:2 c:3]
 
 	// Read: MapIndex returns a Value
 	val := mp.MapIndex(reflect.ValueOf("b"))
-	fmt.Printf("mp[\"b\"] = %v\n", val.Interface()) // 2
+	fmt.Printf("mp[\"b\"] = %v\n", val) // 2
 
 	// MapKeys
 	keys := mp.MapKeys()

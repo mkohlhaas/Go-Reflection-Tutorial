@@ -26,11 +26,11 @@ func main() {
 
 	var x any = 42
 
-	t := reflect.TypeOf(x)  // reflect.Type
-	v := reflect.ValueOf(x) // reflect.Value
+	t := reflect.TypeOf(x)  // returns reflect.Type
+	v := reflect.ValueOf(x) // returns reflect.Value
 
-	fmt.Printf("TypeOf(42)  = %v  (kind: %v)\n", t, t.Kind())
-	fmt.Printf("ValueOf(42) = %v  (kind: %v)\n", v, v.Kind())
+	fmt.Printf("TypeOf(42)  = %v  (kind: %v)\n", t, t.Kind()) // int int
+	fmt.Printf("ValueOf(42) = %v  (kind: %v)\n", v, v.Kind()) // 42  int
 
 	// ------------------------------------------------------------------
 	// 2. Kind vs Type
@@ -44,9 +44,9 @@ func main() {
 	var mi any = myInt(7)
 
 	fmt.Println("\n--- Kind vs Type ---")
-	fmt.Printf("value: %v\n", mi)
-	fmt.Printf("Kind : %v\n", reflect.TypeOf(mi).Kind()) // Int
+	fmt.Printf("value: %v\n", mi)                        // 7
 	fmt.Printf("Type : %v\n", reflect.TypeOf(mi))        // main.myInt
+	fmt.Printf("Kind : %v\n", reflect.TypeOf(mi).Kind()) // Int
 
 	// ------------------------------------------------------------------
 	// 3. The full range of Kinds
@@ -55,23 +55,24 @@ func main() {
 	showKind := func(x any) {
 		fmt.Printf("%-15T -> Kind: %v\n", x, reflect.TypeOf(x).Kind())
 	}
-	showKind(int(0))
-	showKind(float64(0))
-	showKind("hello")
-	showKind(true)
-	showKind([]int{1, 2})
-	showKind(map[string]int{})
-	showKind(&struct{}{})
-	showKind(struct{}{})
-	showKind(func() {})
-	showKind(chan int(nil))
-	showKind([3]int{1, 2, 3})
-	showKind(any(42))
+	showKind(int(0))           // int
+	showKind(float64(0))       // float64
+	showKind("hello")          // string
+	showKind(true)             // bool
+	showKind([]int{1, 2})      // slice
+	showKind(map[string]int{}) // map
+	showKind(&struct{}{})      // ptr
+	showKind(struct{}{})       // struct
+	showKind(func() {})        // func
+	showKind(chan int(nil))    // chan
+	showKind([3]int{1, 2, 3})  // array
+	showKind(any(42))          // int
+
 	// Careful: a nil interface has no underlying type
 	fmt.Println("Kind of nil any: (no type - reflect.TypeOf returns nil)")
 
 	// ------------------------------------------------------------------
-	// 4. Nil interface values
+	// 4. Untyped nil interface values ("truly nil")
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Nil interface ---")
 	var nilIface any = nil
@@ -87,6 +88,6 @@ func main() {
 	fmt.Println("\n--- Round trip ---")
 	n := 99
 	vn := reflect.ValueOf(n)
-	back := vn.Interface().(int) // type assert back to concrete type
-	fmt.Printf("ValueOf(%d).Interface().(int) = %d\n", n, back)
+	back := vn.Interface().(int)                                // type assert back to concrete type
+	fmt.Printf("ValueOf(%d).Interface().(int) = %d\n", n, back) // 99
 }
