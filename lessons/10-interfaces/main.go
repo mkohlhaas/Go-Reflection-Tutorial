@@ -47,7 +47,7 @@ func (p *Person) Greet() string { return "Hi, " + p.Name }
 
 func main() {
 	// ------------------------------------------------------------------
-	// 1. reflect.ValueOf unwraps one interface layer
+	// 1. Gotcha (not getting the interface)
 	// ------------------------------------------------------------------
 	fmt.Println("--- Interface unwrapping ---")
 	var r Reader = &StringReader{data: "hello, reflection"}
@@ -55,15 +55,15 @@ func main() {
 
 	// ValueOf receives r as an any, so the interface is already unwrapped:
 	fmt.Printf("v.Kind() = %v\n", v.Kind()) // ptr                (dynamic type is *StringReader)
-	fmt.Printf("v.Type() = %v\n", v.Type()) // *main.StringReader (not main.Reader)
+	fmt.Printf("v.Type() = %v\n", v.Type()) // *main.StringReader (not main.Reader - the interface)
 
 	// .Elem() on the pointer dereferences it to the struct value:
 	concrete := v.Elem()
 	fmt.Printf("concrete.Kind() = %v\n", concrete.Kind()) // struct
-	fmt.Printf("concrete.Type() = %v\n", concrete.Type()) // main.StringReader
+	fmt.Printf("concrete.Type() = %v\n", concrete.Type()) // main.StringReader (the concrete type)
 
 	// ------------------------------------------------------------------
-	// 2. Getting the dynamic (concrete) type
+	// 2. Getting the interface
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Dynamic type ---")
 	// reflect.ValueOf always unwraps one level of interface, so you can't get
@@ -73,9 +73,9 @@ func main() {
 	fmt.Printf("reflect.TypeOf(s) = %v\n", reflect.TypeOf(s)) // string
 
 	// Going through the interface:
-	vs := reflect.ValueOf(&s).Elem()
+	vs := reflect.ValueOf(&s).Elem()                            // the first .Elem() gets the interface
 	fmt.Printf("vs.Kind() = %v (Interface)\n", vs.Kind())       // Kind = interface
-	fmt.Printf("vs.Elem().Kind() = %v\n", vs.Elem().Kind())     // string
+	fmt.Printf("vs.Elem().Kind() = %v\n", vs.Elem().Kind())     // string (the second .Elem() gets the value)
 	fmt.Printf("vs.Elem().String() = %q\n", vs.Elem().String()) // "hello"
 
 	// ------------------------------------------------------------------
@@ -107,40 +107,13 @@ func main() {
 	fmt.Println("\n--- Nil interface edge cases ---")
 
 	// (a) A truly nil interface (untyped nil)
-	var nilIface any = nil                                             // interface: type slot = nil, value slot = nil
-	fmt.Printf("nil interface: TypeOf=%v\n", reflect.TypeOf(nilIface)) // <nil>
-	vNil := reflect.ValueOf(nilIface)                                  // returns invalid reflect.Value
-	fmt.Printf("nil interface: IsValid=%v\n", vNil.IsValid())          // false
-	vNilBox := reflect.ValueOf(&nilIface).Elem()                       // Kind Interface
-	fmt.Printf("&nilIface.Elem(): Kind=%v  IsNil=%v  Elem.IsValid=%v\n",
-		vNilBox.Kind(), vNilBox.IsNil(), vNilBox.Elem().IsValid()) // Kind=interface, IsNil=true, IsValid=false
-
-	// How the nil interface unwraps:
-	//
-	// reflect.ValueOf(nilIface):
-	// Step | Expression                  | What happens
-	// -----|-----------------------------|------------------------------------------------------------
-	// 1    | var nilIface any = nil      | Interface variable exists, but both slots are nil
-	// 2    | reflect.ValueOf(nilIface)   | Go passes nilIface as any parameter → unwraps the interface →
-	//      |                             | finds nothing (no type, no value) → returns invalid reflect.Value
-	// 3    | vNil.IsValid()              | false — there's no concrete value to reflect on
-	//
-	// reflect.ValueOf(&nilIface).Elem():
-	// Step | Expression                  | What happens
-	// -----|-----------------------------|------------------------------------------------------------
-	// 1    | &nilIface                   | Pointer to the interface variable (*any) — the variable exists
-	// 2    | reflect.ValueOf(&nilIface)  | Valid reflect.Value, Kind == Ptr, points to the interface variable
-	// 3    | .Elem()                     | Dereferences the pointer → gets the interface value itself → Kind == Interface
-	// 4    | vNilBox.IsNil()             | true — the interface value is nil (both slots empty)
-	// 5    | vNilBox.Elem()              | Tries to unwrap the interface to concrete value → but interface is
-	//      |                             | nil → returns invalid reflect.Value
-	// 6    | vNilBox.Elem().IsValid()    | false
-	//
-	// Key difference:
-	// Expression                          | Result                        | Why
-	// ------------------------------------|-------------------------------|-----------------------------------------
-	// reflect.ValueOf(nilIface)           | Invalid Value                 | Unwraps interface → finds nothing
-	// reflect.ValueOf(&nilIface).Elem()   | Valid Value, Kind=Interface   | Gets the interface variable itself (which exists, just nil)
+	var nilIface any = nil                                               // interface: type slot = nil, value slot = nil
+	vNilBox := reflect.ValueOf(&nilIface).Elem()                         // Kind Interface
+	fmt.Printf("nil interface: TypeOf=%v\n", reflect.TypeOf(nilIface))   // <nil>
+	vNil := reflect.ValueOf(nilIface)                                    // returns invalid reflect.Value
+	fmt.Printf("nil interface: IsValid=%v\n", vNil.IsValid())            // false
+	fmt.Printf("&nilIface.Elem(): Kind=%v  IsNil=%v  Elem.IsValid=%v\n", // Kind=interface, IsNil=true, IsValid=false
+		vNilBox.Kind(), vNilBox.IsNil(), vNilBox.Elem().IsValid())
 
 	// (b) A typed nil pointer stored in an interface — NOT a nil interface!
 	var nilPtr *StringReader = nil     // SA4023(related information): the lhs of the comparison gets its value from here and has a concrete type
@@ -153,25 +126,27 @@ func main() {
 
 	// ValueOf unwraps the interface and returns the valid nil *StringReader pointer
 	vTyped := reflect.ValueOf(typedNilReader)
-	fmt.Printf("ValueOf(typedNilReader): IsValid=%v Kind=%v IsNil=%v\n", vTyped.IsValid(), vTyped.Kind(), vTyped.IsNil()) // true Ptr true
+	fmt.Printf("ValueOf(typedNilReader): IsValid=%v Kind=%v IsNil=%v\n",
+		vTyped.IsValid(), vTyped.Kind(), vTyped.IsNil()) // IsValid=true Kind=ptr IsNil=true
 
 	// The interface slot itself holds a type, so it is not nil; the pointer inside is:
-	vBox := reflect.ValueOf(&typedNilReader).Elem()                                                                          // Kind Interface
-	fmt.Printf("&typedNilReader.Elem(): Kind=%v  IsNil=%v  Elem.IsNil=%v\n", vBox.Kind(), vBox.IsNil(), vBox.Elem().IsNil()) // interface false true
+	vBox := reflect.ValueOf(&typedNilReader).Elem() // Kind Interface
+	fmt.Printf("&typedNilReader.Elem(): Kind=%v  IsNil=%v  Elem.IsNil=%v\n",
+		vBox.Kind(), vBox.IsNil(), vBox.Elem().IsNil()) // Kind=interface  IsNil=false  Elem.IsNil=true
 
 	// (c) The same typed nil stored in any
 	var iface2 any = nilPtr
 	vIface2 := reflect.ValueOf(iface2)
-	fmt.Printf("ValueOf(nil *StringReader in any): IsValid=%v Kind=%v IsNil=%v\n", vIface2.IsValid(), vIface2.Kind(), vIface2.IsNil())
+	fmt.Printf("ValueOf(nil *StringReader in any): IsValid=%v Kind=%v IsNil=%v\n",
+		vIface2.IsValid(), vIface2.Kind(), vIface2.IsNil()) // IsValid=true Kind=ptr IsNil=true
 
 	// ------------------------------------------------------------------
 	// 5. Checking if a value implements an interface
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Implements check ---")
-	sr := &StringReader{data: "x"}
-	readerType := reflect.TypeFor[Reader]() // the Reader interface type
-	fmt.Printf("*StringReader implements Reader: %v\n", reflect.TypeFor[*StringReader]().Implements(readerType))
-	fmt.Printf("StringReader implements Reader: %v\n", reflect.TypeFor[StringReader]().Implements(readerType)) // false (method on pointer)
+	readerType := reflect.TypeFor[Reader]()                                                                      // the Reader interface type
+	fmt.Printf("*StringReader implements Reader: %v\n", reflect.TypeFor[*StringReader]().Implements(readerType)) // true
+	fmt.Printf("StringReader implements Reader: %v\n", reflect.TypeFor[StringReader]().Implements(readerType))   // false (method on pointer)
 
 	// Another example with pointer receiver (like in README)
 	var g Greeter = &Person{Name: "Ada"}
@@ -183,13 +158,13 @@ func main() {
 	// 6. Getting a method from an interface value
 	// ------------------------------------------------------------------
 	fmt.Println("\n--- Calling interface methods via reflection ---")
-	vReader := reflect.ValueOf(sr)
-	// vReader is Kind=Ptr; its method set includes Read
+	sr := &StringReader{data: "xyz"}
+	vReader := reflect.ValueOf(sr) // vReader is Kind=Ptr; its method set includes Read
 	mRead := vReader.MethodByName("Read")
 	if mRead.IsValid() {
 		buf := make([]byte, 5)
 		res := mRead.Call([]reflect.Value{reflect.ValueOf(buf)})
-		fmt.Printf("Read returned: n=%v, err=%v\n", res[0].Interface(), res[1].Interface())
-		fmt.Printf("Buffer content: %q\n", string(buf))
+		fmt.Printf("Read returned: n=%v, err=%v\n", res[0].Interface(), res[1].Interface()) // Read returned: n=3, err=<nil>
+		fmt.Printf("Buffer content: %q\n", string(buf))                                     // Buffer content: "xyz\x00\x00"
 	}
 }
