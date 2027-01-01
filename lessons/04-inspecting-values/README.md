@@ -4,7 +4,7 @@
 
 ## What you'll learn
 
-- The `reflect.Value` interface: `Kind()`, `Type()`, `Interface()`
+- The `reflect.Value` struct: `Kind()`, `Type()`, `Interface()`
 - `IsValid()` — detecting the zero `reflect.Value`
 - `IsNil()` — works on pointers, slices, maps, channels, funcs, and interfaces
 - `CanInterface()` — whether it's safe to call `Interface()` (unexported fields return `false`)

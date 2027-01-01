@@ -20,6 +20,38 @@ Reflection always starts from an `any`. `reflect.TypeOf` and `reflect.ValueOf` a
 
 > **Reflection happens at runtime.** Unlike generics (resolved at compile time) or type switches (checked at compile time), the `reflect` package inspects and manipulates values **while the program is running**. You give it an `any`, and it tells you the concrete `Type` and `Kind` that exist in memory at that moment.
 
+## One `reflect.Value` type for every kind
+
+`reflect.Value` is a single concrete struct that can wrap any Go value—an `int`, `struct`, `slice`, `map`, `chan`, `func`, and so on. There are no separate `IntValue`, `StructValue`, or `SliceValue` types: the wrapped value's category is stored at runtime and reported by `Kind()`.
+
+All reflection methods belong to that one `reflect.Value` type, so the method set does not change with the wrapped value's kind. Instead, each method checks the value's runtime `Kind` and either works or panics:
+
+```go
+v := reflect.ValueOf(42)
+v.Int()  // 42
+v.Len()  // panic: call of reflect.Value.Len on int Value
+
+s := reflect.ValueOf([]int{1, 2})
+s.Len()  // 2
+s.Int()  // panic: call of reflect.Value.Int on slice Value
+```
+
+Because reflection code compiles against a single `reflect.Value` type, the compiler cannot reject wrong-kind method calls. You must check `Kind()` first and only call methods valid for that kind. Common groups:
+
+| Methods | Valid kinds |
+|---------|-------------|
+| `Int()`, `Uint()`, `Float()`, `Bool()` | matching scalar kinds |
+| `Len()` | array, chan, map, slice, string |
+| `Index()` | array, slice, string |
+| `Field()`, `FieldByIndex()` | struct |
+| `MapIndex()`, `MapKeys()` | map |
+| `Elem()` | interface, pointer |
+| `Send()`, `Recv()`, `Close()` | chan |
+| `Call()` | func |
+| `IsNil()` | chan, func, interface, map, pointer, slice |
+
+`Value.String()` is a special case: it does not panic for other kinds, but returns a descriptive string such as `<int Value>` instead of the underlying value.
+
 ## When to use `any` vs `interface{}`
 
 In modern Go (1.18+), `any` is just an alias for `interface{}`. Use `any` when you mean the empty interface. Keep `interface{}` when talking about interface types in general (e.g. `io.Reader`, `error`).

@@ -90,4 +90,19 @@ func main() {
 	vn := reflect.ValueOf(n)
 	back := vn.Interface().(int)                                // type assert back to concrete type
 	fmt.Printf("ValueOf(%d).Interface().(int) = %d\n", n, back) // 99
+
+	// ------------------------------------------------------------------
+	// 6. One reflect.Value type, methods depend on Kind
+	// ------------------------------------------------------------------
+	// reflect.Value is one concrete type that can wrap any kind. Methods
+	// like Int() and Len() exist on every reflect.Value, but panic if the
+	// wrapped value's Kind doesn't support them.
+	fmt.Println("\n--- One Value type, kind-specific methods ---")
+	iv := reflect.ValueOf(42)
+	fmt.Printf("int   : Kind=%v Int()=%d\n", iv.Kind(), iv.Int()) // int 42
+	// iv.Len() // ⚠️ panics: call of reflect.Value.Len on int Value
+
+	sv := reflect.ValueOf([]int{1, 2})
+	fmt.Printf("slice : Kind=%v Len()=%d\n", sv.Kind(), sv.Len()) // slice 2
+	// sv.Int() // ⚠️ panics: call of reflect.Value.Int on slice Value
 }
