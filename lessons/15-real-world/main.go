@@ -160,9 +160,9 @@ func isNilable(k reflect.Kind) bool {
 
 // makeLess returns a comparison function for the given field, or an error if
 // the field's kind is not ordered.
-func makeLess(v reflect.Value, field reflect.StructField) (func(i, j int) bool, error) {
+func makeLess(sliceValue reflect.Value, field reflect.StructField) (func(i, j int) bool, error) {
 	fieldAt := func(idx int) reflect.Value {
-		elem := v.Index(idx)
+		elem := sliceValue.Index(idx)
 		if elem.Kind() == reflect.Pointer {
 			elem = elem.Elem()
 		}
