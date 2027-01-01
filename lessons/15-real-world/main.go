@@ -158,13 +158,12 @@ func isNilable(k reflect.Kind) bool {
 // Example 3: Generic sort by field name (ascending)
 // ------------------------------------------------------------------
 
-// makeLess returns a comparison function for the given field, or an error if
-// the field's kind is not ordered.
-func makeLess(sliceValue reflect.Value, field reflect.StructField) (func(i, j int) bool, error) {
+// makeLess returns a comparison function for field on a slice.
+func makeLess(slice reflect.Value, field reflect.StructField) (func(i, j int) bool, error) {
 	fieldAt := func(idx int) reflect.Value {
-		elem := sliceValue.Index(idx)
+		elem := slice.Index(idx) // element of the slice: e.g. Order or *Order
 		if elem.Kind() == reflect.Pointer {
-			elem = elem.Elem()
+			elem = elem.Elem() // *Order -> Order
 		}
 		return elem.FieldByIndex(field.Index)
 	}
@@ -216,19 +215,21 @@ func SortByField(slice any, fieldName string) error {
 		return fmt.Errorf("field %q on %s is unexported", fieldName, elemType)
 	}
 
-	less, err := makeLess(v, field)
+	// Generate the sorting function
+	less, err := makeLess(v, field) // v is the slice of structs or pointers to structs
 	if err != nil {
 		return err
 	}
 
 	if isPtr {
-		for i := 0; i < v.Len(); i++ {
+		for i := range v.Len() {
 			if v.Index(i).IsNil() {
 				return fmt.Errorf("SortByField: nil pointer element at index %d", i)
 			}
 		}
 	}
 
+	// Sort
 	sort.Slice(v.Interface(), less)
 	return nil
 }

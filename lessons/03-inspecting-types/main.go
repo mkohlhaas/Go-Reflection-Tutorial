@@ -133,4 +133,18 @@ func main() {
 	a := reflect.TypeFor[int]()
 	b := reflect.TypeFor[myInt]()
 	fmt.Printf("int == myInt: %v (AssignableTo: %v)\n", a == b, b.AssignableTo(a)) // false
+
+	// ------------------------------------------------------------------
+	// 7. One reflect.Type interface, methods depend on Kind
+	// ------------------------------------------------------------------
+	// reflect.Type is one interface for every kind. Kind-specific methods
+	// exist on every reflect.Type value but panic if Kind doesn't match.
+	fmt.Println("\n--- One Type interface, kind-specific methods ---")
+	intType := reflect.TypeFor[int]()
+	fmt.Printf("int    : Kind=%v NumMethod=%d\n", intType.Kind(), intType.NumMethod()) // int 0
+	// intType.NumField() // ⚠️ panics: NumField on non-struct type
+	// intType.Elem()     // ⚠️ panics: Elem on non-array/chan/map/pointer/slice type
+
+	structType := reflect.TypeFor[struct{ Name string }]()
+	fmt.Printf("struct : Kind=%v NumField=%d\n", structType.Kind(), structType.NumField()) // struct 1
 }

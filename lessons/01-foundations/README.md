@@ -52,6 +52,8 @@ Because reflection code compiles against a single `reflect.Value` type, the comp
 
 `Value.String()` is a special case: it does not panic for other kinds, but returns a descriptive string such as `<int Value>` instead of the underlying value.
 
+`reflect.Type` follows the same pattern: it is a single interface covering every kind, and kind-specific methods such as `NumField()` and `Elem()` panic when the runtime `Kind` doesn’t support them. See [Lesson 3](../03-inspecting-types/README.md#one-reflecttype-interface-for-every-kind) for details.
+
 ## When to use `any` vs `interface{}`
 
 In modern Go (1.18+), `any` is just an alias for `interface{}`. Use `any` when you mean the empty interface. Keep `interface{}` when talking about interface types in general (e.g. `io.Reader`, `error`).

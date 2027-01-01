@@ -17,6 +17,31 @@
 
 `reflect.Type` describes a type's shape and identity, including its full method set. Use it to answer questions like "what methods does this type have?" or "does this type implement that interface?"
 
+## One `reflect.Type` interface for every kind
+
+`reflect.Type` is a single interface that represents every Go type—`int`, `struct`, `slice`, `map`, `func`, and so on. There are no separate `IntType`, `StructType`, or `SliceType` types; the concrete implementation is internal, and the type's category is reported by `Kind()`.
+
+The method set is shared across all kinds, so the compiler cannot reject a method that doesn't apply to the current kind. Each method checks the runtime `Kind` and either works or panics:
+
+```go
+t := reflect.TypeOf(42)
+t.Kind()     // int
+t.Elem()     // panic: Elem requires array, chan, map, pointer, or slice
+t.NumField() // panic: NumField requires struct
+```
+
+| Methods | Valid kinds |
+|---------|-------------|
+| `Elem()` | array, chan, map, pointer, slice |
+| `Len()` | array |
+| `Key()` | map |
+| `NumField()`, `Field()`, `FieldByIndex()` | struct |
+| `In()`, `Out()`, `NumIn()`, `NumOut()`, `IsVariadic()` | func |
+
+Methods describing identity and relationships—such as `Kind()`, `Name()`, `PkgPath()`, `String()`, `Comparable()`, `AssignableTo()`, and `Implements()`—apply broadly across kinds. As with `reflect.Value`, check `Kind()` before calling kind-specific methods.
+
+Unlike `reflect.Value`, `reflect.Type` is read-only type metadata: it has no data accessors like `Int()`, `Float()`, or data-level `Len()`, and no addressability flags.
+
 ## When to use this
 
 Use `reflect.Type` when type decisions happen at runtime:
