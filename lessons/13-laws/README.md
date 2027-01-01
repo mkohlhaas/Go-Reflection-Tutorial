@@ -7,8 +7,8 @@
 The three laws from the official Go blog post ("The Laws of Reflection"):
 
 1. **Reflection goes from interface value → reflection object → interface value.**
-   - `reflect.TypeOf` / `reflect.ValueOf` extract type/value from an interface
-   - `.Interface()` converts back to an `any`
+   - `reflect.TypeOf` / `reflect.ValueOf` extract a `reflect.Type` / `reflect.Value` from an interface
+   - `.Interface()` converts a `reflect.Value` back to an `any`
 
 2. **To modify a reflection object, the value must be settable.**
    - `reflect.ValueOf(n)` is not settable
@@ -19,6 +19,19 @@ The three laws from the official Go blog post ("The Laws of Reflection"):
    - Unexported field → never settable (`CanInterface()` is `false`)
 
 Plus a reusable `SetFieldByName(obj, name, value)` helper that enforces all three laws safely with error returns instead of panics.
+
+## What is a “reflection object”?
+
+The Laws use *reflection object* for the `reflect` values you cross into and back out of. There are two:
+
+| Reflection object | What it represents | How you get it | Back to ordinary Go |
+|---|---|---|---|
+| `reflect.Type` | Type metadata: kind, name, fields, methods | `reflect.TypeOf(x)`, `reflect.TypeFor[T]()` | Already describes a type; no `Interface()` method |
+| `reflect.Value` | Runtime value + type + flags | `reflect.ValueOf(x)`, `reflect.Zero(t)`, `reflect.New(t)`, field/index access | `v.Interface()` |
+
+They are complements, not alternatives: a `Value` has a `Type()` that returns its `reflect.Type`, and a `Type` can be used to create values. Both cover every kind (there is no separate `IntType`, `StructType`, etc.), and both have kind-specific methods that check `Kind()` at runtime and panic if called on the wrong kind—see [Lesson 1](../01-foundations/README.md#one-reflectvalue-type-for-every-kind) and [Lesson 3](../03-inspecting-types/README.md#one-reflecttype-interface-for-every-kind).
+
+`reflect.StructField`, `reflect.Method`, and `reflect.StructTag` are **metadata descriptors** returned while inspecting a `Type`; they describe type shape rather than representing a value you can inspect or modify. Also note that Law 2's settability requirement applies to `reflect.Value`, not `reflect.Type`.
 
 ## Key takeaway
 
