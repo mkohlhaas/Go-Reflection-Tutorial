@@ -20,6 +20,14 @@ import (
 	"strings"
 )
 
+type Product struct {
+	ID    int     `json:"id"`
+	Name  string  `json:"name"`
+	Price float64 `json:"price"`
+	SKU   string  `json:"-"` // skipped
+	note  string  // unexported, skipped regardless (no json tag)
+}
+
 // ------------------------------------------------------------------
 // Example 1: Mini tag-based marshaler
 // ------------------------------------------------------------------
@@ -31,7 +39,7 @@ import (
 func Marshal(v any) (string, error) {
 	rv := reflect.ValueOf(v)
 	if rv.Kind() == reflect.Pointer {
-		rv = rv.Elem()
+		rv = rv.Elem() // dereference
 	}
 	if rv.Kind() != reflect.Struct {
 		return "", fmt.Errorf("Marshal expects a struct or pointer to struct, got %T", v)
@@ -41,7 +49,7 @@ func Marshal(v any) (string, error) {
 	var sb strings.Builder
 	sb.WriteString("{")
 	first := true
-	for i := 0; i < rt.NumField(); i++ {
+	for i := range rt.NumField() {
 		field := rt.Field(i)
 		if field.PkgPath != "" {
 			continue // unexported
@@ -72,14 +80,6 @@ func formatValue(v reflect.Value) string {
 		return fmt.Sprintf("%q", v.String())
 	}
 	return fmt.Sprintf("%v", v.Interface())
-}
-
-type Product struct {
-	ID    int     `json:"id"`
-	Name  string  `json:"name"`
-	Price float64 `json:"price"`
-	SKU   string  `json:"-"` // skipped
-	note  string  // unexported, skipped regardless (no json tag)
 }
 
 // ------------------------------------------------------------------
@@ -158,6 +158,31 @@ func isNilable(k reflect.Kind) bool {
 // Example 3: Generic sort by field name (ascending)
 // ------------------------------------------------------------------
 
+// makeLess returns a comparison function for the given field, or an error if
+// the field's kind is not ordered.
+func makeLess(v reflect.Value, field reflect.StructField) (func(i, j int) bool, error) {
+	fieldAt := func(idx int) reflect.Value {
+		elem := v.Index(idx)
+		if elem.Kind() == reflect.Pointer {
+			elem = elem.Elem()
+		}
+		return elem.FieldByIndex(field.Index)
+	}
+
+	switch field.Type.Kind() {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		return func(i, j int) bool { return fieldAt(i).Int() < fieldAt(j).Int() }, nil
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
+		return func(i, j int) bool { return fieldAt(i).Uint() < fieldAt(j).Uint() }, nil
+	case reflect.Float32, reflect.Float64:
+		return func(i, j int) bool { return fieldAt(i).Float() < fieldAt(j).Float() }, nil
+	case reflect.String:
+		return func(i, j int) bool { return fieldAt(i).String() < fieldAt(j).String() }, nil
+	default:
+		return nil, fmt.Errorf("SortByField does not support field %q of kind %v", field.Name, field.Type.Kind())
+	}
+}
+
 // SortByField sorts a slice of structs (or pointers to structs) by the named
 // field (ascending). It supports signed/unsigned integer, float, and string
 // fields, and returns an error for unsupported kinds or nil pointer elements.
@@ -174,7 +199,6 @@ func SortByField(slice any, fieldName string) error {
 		return nil
 	}
 
-	// Validate the element type, field, and its kind up front
 	elemType := v.Type().Elem()
 	isPtr := elemType.Kind() == reflect.Pointer
 	if isPtr {
@@ -183,17 +207,20 @@ func SortByField(slice any, fieldName string) error {
 	if elemType.Kind() != reflect.Struct {
 		return fmt.Errorf("SortByField needs a slice of structs (or pointers to structs), got %s", v.Type().Elem())
 	}
+
 	field, ok := elemType.FieldByName(fieldName)
 	if !ok {
 		return fmt.Errorf("field %q not found on %s", fieldName, elemType)
 	}
-	switch field.Type.Kind() {
-	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
-		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64,
-		reflect.Float32, reflect.Float64, reflect.String:
-	default:
-		return fmt.Errorf("SortByField does not support field %q of kind %v", fieldName, field.Type.Kind())
+	if !field.IsExported() {
+		return fmt.Errorf("field %q on %s is unexported", fieldName, elemType)
 	}
+
+	less, err := makeLess(v, field)
+	if err != nil {
+		return err
+	}
+
 	if isPtr {
 		for i := 0; i < v.Len(); i++ {
 			if v.Index(i).IsNil() {
@@ -202,32 +229,7 @@ func SortByField(slice any, fieldName string) error {
 		}
 	}
 
-	less := func(i, j int) bool {
-		vi := v.Index(i)
-		vj := v.Index(j)
-		if vi.Kind() == reflect.Pointer {
-			vi = vi.Elem()
-		}
-		if vj.Kind() == reflect.Pointer {
-			vj = vj.Elem()
-		}
-		fi := vi.FieldByName(fieldName)
-		fj := vj.FieldByName(fieldName)
-		switch fi.Kind() {
-		case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-			return fi.Int() < fj.Int()
-		case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-			return fi.Uint() < fj.Uint()
-		case reflect.Float32, reflect.Float64:
-			return fi.Float() < fj.Float()
-		case reflect.String:
-			return fi.String() < fj.String()
-		default:
-			return false // can't compare
-		}
-	}
-
-	sort.Slice(v.Interface(), less) // sort.Slice itself uses reflection internally
+	sort.Slice(v.Interface(), less)
 	return nil
 }
 
@@ -294,27 +296,27 @@ func main() {
 	fmt.Println("=== Example 1: Tag-based marshal ===")
 	p := Product{ID: 101, Name: "Widget", Price: 9.99, SKU: "SKU-1", note: "secret"}
 	s, err := Marshal(p)
-	fmt.Printf("Marshal(Product) = %s (err=%v)\n", s, err)
+	fmt.Printf("Marshal(Product) = %s (err=%v)\n", s, err) // {"id": 101, "name": "Widget", "price": 9.99} (err=<nil>)
 
 	fmt.Println("\n=== Example 2: Dynamic method call ===")
 	svc := Service{}
 	res, err := CallMethodByName(svc, "GetUser", 42)
-	showCall("Call GetUser(42)", res, err)
+	showCall("Call GetUser(42)", res, err) // user-42
 
 	res, err = CallMethodByName(svc, "HealthCheck")
-	showCall("Call HealthCheck()", res, err)
+	showCall("Call HealthCheck()", res, err) // ok
 
 	res, err = CallMethodByName(svc, "Update", "Ada", 30)
-	showCall("Call Update(\"Ada\", 30)", res, err)
+	showCall("Call Update(\"Ada\", 30)", res, err) // updated Ada (30)
 
 	res, err = CallMethodByName(&svc, "Version")
-	showCall("Call Version() on *Service", res, err)
+	showCall("Call Version() on *Service", res, err) // v1
 
 	_, err = CallMethodByName(svc, "Update", nil, 30)
-	fmt.Printf("Call Update(nil, 30): err=%v\n", err)
+	fmt.Printf("Call Update(nil, 30): err=%v\n", err) // err=arg 0: nil is not assignable to string
 
 	_, err = CallMethodByName(svc, "NotAMethod")
-	fmt.Printf("Call NotAMethod: err=%v\n", err)
+	fmt.Printf("Call NotAMethod: err=%v\n", err) // err=method "NotAMethod" not found on main.Service
 
 	fmt.Println("\n=== Example 3: Sort by field ===")
 	orders := []Order{
