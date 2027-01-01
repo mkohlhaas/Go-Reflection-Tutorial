@@ -258,7 +258,7 @@ func StructToMap(v any) (map[string]any, error) {
 	}
 	rt := rv.Type()
 	out := make(map[string]any, rt.NumField())
-	for i := 0; i < rt.NumField(); i++ {
+	for i := range rt.NumField() {
 		field := rt.Field(i)
 		if field.PkgPath != "" {
 			continue // unexported
@@ -325,12 +325,12 @@ func main() {
 		{ID: 1, Total: 10.0, Status: "pending"},
 		{ID: 2, Total: 33.0, Status: "shipped"},
 	}
-	fmt.Println("Before:", orders)
+	fmt.Println("Before:", orders) // [{3 55 shipped} {1 10 pending} {2 33 shipped}]
 	err = SortByField(&orders, "Total")
-	fmt.Printf("After sort by Total (err=%v): %+v\n", err, orders)
+	fmt.Printf("After sort by Total (err=%v): %+v\n", err, orders) // [{ID:1 Total:10 Status:pending} {ID:2 Total:33 Status:shipped} {ID:3 Total:55 Status:shipped}]
 
 	err = SortByField(&orders, "ID")
-	fmt.Printf("After sort by ID (err=%v): %+v\n", err, orders)
+	fmt.Printf("After sort by ID (err=%v): %+v\n", err, orders) // [{ID:1 Total:10 Status:pending} {ID:2 Total:33 Status:shipped} {ID:3 Total:55 Status:shipped}]
 
 	fmt.Println("\n=== Example 4: Struct to map ===")
 	person := Person{
@@ -340,7 +340,7 @@ func main() {
 		note: "secret",
 	}
 	m, err := StructToMap(person)
-	fmt.Printf("StructToMap (err=%v): %+v\n", err, m)
+	fmt.Printf("StructToMap (err=%v): %+v\n", err, m) // map[Age:30 Home:map[City:Paris ZipCode:75001] Name:Ada]
 }
 
 func showCall(label string, res []reflect.Value, err error) {
